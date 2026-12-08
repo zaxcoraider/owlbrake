@@ -101,3 +101,7 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - `/onchain/networks/solana/tokens/multi` takes up to 50 addresses and returns price, total_reserve_in_usd (liquidity), image, coingecko_coin_id, so one call covers price + liquidity + metadata.
 - Every CoinGecko call costs a credit, even failed ones, so cache everything.
 - Webhooks aren't included in hackathon access.
+- 8 Dec: release builds shrink code with R8, which removed WorkManager's database class, so the release APK crashed on launch (the debug build was fine). Fixed with keep rules in app.json (expo-build-properties extraProguardRules). Always test the RELEASE APK, not just the dev build.
+- 8 Dec: the "nearby devices" prompt in the dev build comes from React Native's debug manifest (ACCESS_LOCAL_NETWORK for the dev server). The release APK doesn't ask for it.
+- 8 Dec: the release APK is 145 MB because it carries 4 chip types. Can shrink by building only arm64-v8a for phones (Seeker is arm64), keeping x86_64 for the emulator.
+- 8 Dec: Uniwind requires every theme (light AND dark) to define the same variables, so --radius has to sit in both.

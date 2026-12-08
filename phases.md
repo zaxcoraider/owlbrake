@@ -52,12 +52,14 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 
 **Done when:** your phone warns you on its own, and a pledge is visible on a Solana explorer.
 
-## Phase 4: Design, onboarding, polish (Fri 12 Dec)
-- [ ] Design pass (design.md): onboarding (3 steps), Home, Insights, Pledge, Report card, Settings/Privacy
-- [ ] Weekly report card + share image
-- [ ] Error/empty states: no trades, no usage permission, backend down, wallet rejected signing
-- [ ] "Data by CoinGecko API" everywhere data shows; privacy screen + delete-all
-- [ ] Release APK build installs and works on a **second** Android phone (a friend's) and the emulator with Fake Wallet
+## Phase 4: Design, onboarding, polish (Fri 12 Dec) — mostly done 8 Dec
+- [x] Design pass: onboarding (3 steps), Home (tilt gauge, today, pledge), Insights, Report card, Settings/Privacy. Pledge screen still uses older styling
+- [x] Weekly report card + share image (tested: share sheet opens with the card image)
+- [x] Empty states: wallet with no trades (offers sample wallet), report card blocks need 3+ trades, revenge cost "not enough data" vs "no extra cost"
+- [ ] Error states still to walk through by hand: backend down, wallet rejects signing
+- [x] "Data by CoinGecko API" on Home, Insights, report card, Settings; privacy text + delete everything
+- [x] Release APK works on the emulator with Fake Wallet: onboarding, wallet connect, tilt check, background task with app closed (8 Dec)
+- [ ] Release APK on a **second** real phone (waiting on cable / friend)
 - [ ] Nice-to-have if on time: widget → Seeker Genesis Token badge
 
 **Done when:** a stranger can install the APK and get their first insight without your help.
