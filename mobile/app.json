@@ -45,7 +45,15 @@
       "expo-status-bar",
       "expo-font",
       "expo-background-task",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class androidx.work.** { *; }\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.room.** { *; }"
+          }
+        }
+      ]
     ],
     "scheme": "owlbrake",
     "slug": "owlbrake",
