@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <!-- "Usage access": a special permission the user switches on in Android settings. -->
+  <uses-permission
+    android:name="android.permission.PACKAGE_USAGE_STATS"
+    tools:ignore="ProtectedPermissions" />
+
+  <!-- Android 11+ hides other apps unless we name them. Keep in sync with src/apps.ts. -->
+  <queries>
+    <package android:name="app.phantom" />
+    <package android:name="com.solflare.mobile" />
+    <package android:name="app.backpack.mobile" />
+    <package android:name="com.solanamobile.wallet" />
+    <package android:name="org.telegram.messenger" />
+    <package android:name="org.telegram.messenger.web" />
+    <package android:name="org.thunderdog.challegram" />
+    <package android:name="com.twitter.android" />
+    <package android:name="com.discord" />
+    <package android:name="com.binance.dev" />
+    <package android:name="com.android.chrome" />
+    <package android:name="com.brave.browser" />
+  </queries>
+</manifest>

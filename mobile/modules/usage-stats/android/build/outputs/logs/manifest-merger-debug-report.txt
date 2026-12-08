@@ -1,0 +1,74 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:1:1-24:12
+INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:1:1-24:12
+	package
+		INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml
+	xmlns:tools
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:2:3-49
+	xmlns:android
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:1:11-69
+uses-permission#android.permission.PACKAGE_USAGE_STATS
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:5:3-7:43
+	tools:ignore
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:7:5-40
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:6:5-58
+queries
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:10:3-23:13
+package#app.phantom
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:11:5-43
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:11:14-40
+package#com.solflare.mobile
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:12:5-51
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:12:14-48
+package#app.backpack.mobile
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:13:5-51
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:13:14-48
+package#com.solanamobile.wallet
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:14:5-55
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:14:14-52
+package#org.telegram.messenger
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:15:5-54
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:15:14-51
+package#org.telegram.messenger.web
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:16:5-58
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:16:14-55
+package#org.thunderdog.challegram
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:17:5-57
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:17:14-54
+package#com.twitter.android
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:18:5-51
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:18:14-48
+package#com.discord
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:19:5-43
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:19:14-40
+package#com.binance.dev
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:20:5-47
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:20:14-44
+package#com.android.chrome
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:21:5-50
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:21:14-47
+package#com.brave.browser
+ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:22:5-49
+	android:name
+		ADDED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml:22:14-46
+uses-sdk
+INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml
+INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/zax/Projects/gecko-hackathon/mobile/modules/usage-stats/android/src/main/AndroidManifest.xml

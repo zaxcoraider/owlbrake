@@ -19,6 +19,14 @@ type ToolItem = {
 
 const toolItems = [
   {
+    description: 'Phase 1 check: your phone usage and your wallet trades, side by side.',
+    href: '/tools/debug',
+    icon: 'pulse-outline',
+    id: 'debug',
+    summary: 'Owlbrake data check',
+    title: 'Owlbrake data check',
+  },
+  {
     description: 'Run the example wallet requests for signing in, signing messages, and sending transactions.',
     href: '/tools/wallet-actions',
     icon: 'wallet-outline',

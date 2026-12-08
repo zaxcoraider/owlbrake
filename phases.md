@@ -23,13 +23,13 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 
 ## Phase 1: Data foundations + two go/no-go tests (Tue 9 Dec)
 - [x] ~~GO/NO-GO #1: does CoinGecko give a wallet's trades with timestamps?~~ **GO (tested 8 Dec):** `/onchain/networks/solana/wallets/{addr}/trades`, 100 per page + cursor
-- [ ] Kotlin module `modules/usage-stats`: permission check, open settings, events, daily totals, installed apps
+- [x] Kotlin module `mobile/modules/usage-stats`: permission check, open settings, events, daily totals, installed apps, oldest-event probe
 - [ ] **GO/NO-GO #2:** on first install, how many days of usage events does your phone return? (≥3 days = great; only daily totals = adjust insights; nothing = phone insights collect from install day only)
-- [ ] Backend `/api/trades` (pagination, cap, cache, validation) + `lib/pnl.ts` with unit tests
-- [ ] Backend `/api/tokens` (batch names/prices)
+- [x] Backend `/api/trades` (300/page, cursor, cap 2,100, cache, validation, rate limit) + `lib/pnl.ts` with 7 unit tests
+- [x] Token names/prices included in `/api/trades` (separate `/api/tokens` not needed yet)
 - [ ] Deploy backend to Vercel (your OK first) with the key in Vercel env vars
-- [ ] Debug screen in the app: your trades with PnL + your app usage per day
-- [ ] Hand-check PnL for 5 trades on one wallet against CoinGecko's `/pnl` totals
+- [x] Debug screen in the app (Tools → Owlbrake data check): trades with PnL + app usage
+- [x] Hand-check PnL: 8 tokens vs CoinGecko `/pnl`, all match to the cent (8 Dec)
 
 **Done when:** the app on your phone shows your real trades with PnL and your real phone usage.
 

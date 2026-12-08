@@ -62,7 +62,15 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - [x] Planning docs written (prd, architecture, rules, phases, design, Hackathondetails)
 - [x] CoinGecko Agent Skill + MCP servers added; Next.js app created, git initialised (not committed yet)
 
-## Open questions (Tilt)
+## Lessons (Owlbrake)
+- 8 Dec: CoinGecko wallet-trades `kind` (buy/sell) is the POOL's side, not the wallet's (e.g. "buy" TOKEN→SOL exists). Derive direction from what the wallet gave/got. Cash = SOL/USDC/USDT.
+- 8 Dec: real USDC mint is `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (watch the typo `EPjFWJd5…`).
+- Wallet trades: per_page max 300; `from`/`to` ISO (`YYYY-MM-DDTHH:MM`), must be sent together.
+- Our average-cost PnL matched CoinGecko `/pnl` per token to the cent (8 tokens, sample wallet).
+- Sample wallet D5DZ… did 230 trades in 7 days: great demo data.
+- Emulator reaches the Mac's `next dev` at http://10.0.2.2:3000 (EXPO_PUBLIC_API_URL default).
+
+## Open questions (Owlbrake)
 - [x] Wallet trades with timestamps from CoinGecko? **GO (8 Dec):** `/onchain/networks/solana/wallets/{addr}/trades`, 100/page + cursor, has block_timestamp, kind, USD prices.
 - [ ] How many days of usage events does Android return on first install? (Phase 1 go/no-go)
 - [ ] Which Solana Mobile template (Expo) fits best? Check when scaffolding.
