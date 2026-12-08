@@ -12,7 +12,7 @@ Plan docs (all rewritten 8 Dec): `prd.md`, `architecture.md`, `phases.md`, `desi
 1. **Name: Owlbrake** (user chose 8 Dec). Other free names found: Degen Doctor, Bag Coach. "Tilt" is taken everywhere. Checked 8 Dec: free .com AND .app + npm: `owlbrake`, `degendetox`, `nightowltrade`. Taken .com: tilt, tiltmeter, tiltproof, tiltwise, tiltbreak, sobrr, kalmo, pausr, steadyhand, owlhour, lastswap, nightswap. X handles not checked.
 2. **User: rotate the Helius key** (printed in tool output on 6 Dec). Paste into `.env.local`, never in chat.
 3. User has an Android phone and knows React Native (confirmed 8 Dec).
-4. No GitHub repo, no Vercel deploy, nothing committed yet (each needs the user's OK).
+4. GitHub repo created 8 Dec: https://github.com/zaxcoraider/owlbrake (PRIVATE; must be public by submission; memory.md + research/ are in it, so review before going public). No Vercel deploy yet.
 
 **Time left:** submission closes 15 Dec 23:59 UTC. Aim for 14 Dec.
 
