@@ -1,3 +1,4 @@
+import { atom } from 'nanostores'
 import { createMMKV } from 'react-native-mmkv'
 
 import type { Pledge } from '@/features/pledge/util/pledge'
@@ -20,6 +21,11 @@ const setJson = (key: string, v: unknown) => storage.set(key, JSON.stringify(v))
 
 export type LastTilt = TiltResult & { at: number }
 
+/** Has the user finished (or skipped) onboarding? Reactive, so the root layout can switch screens. */
+export const onboardedStore = atom<boolean>(storage.getBoolean('onboarded') ?? false)
+/** Look at the sample wallet instead of a connected one (chosen in onboarding or settings). */
+export const sampleModeStore = atom<boolean>(storage.getBoolean('sampleMode') ?? false)
+
 export const owlStore = {
   /** Wallet the background tilt check watches (the connected one). */
   getWatchedWallet: () => storage.getString('watchedWallet') ?? null,
@@ -40,5 +46,23 @@ export const owlStore = {
     setJson('pledges', [...all.filter((x) => x.signature !== p.signature), p])
   },
 
-  clearAll: () => storage.clearAll(),
+  setOnboarded: (v: boolean) => {
+    storage.set('onboarded', v)
+    onboardedStore.set(v)
+  },
+  setSampleMode: (v: boolean) => {
+    storage.set('sampleMode', v)
+    sampleModeStore.set(v)
+  },
+
+  /** Apps the user switched OFF (package names). Everything else counts, including apps installed later. */
+  getOffPkgs: () => getJson<string[]>('offPkgs') ?? [],
+  setOffPkgs: (pkgs: string[]) => setJson('offPkgs', pkgs),
+
+  /** Delete everything Owlbrake stored on this phone (back to onboarding). */
+  deleteEverything: () => {
+    storage.clearAll()
+    onboardedStore.set(false)
+    sampleModeStore.set(false)
+  },
 }

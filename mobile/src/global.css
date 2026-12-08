@@ -3,3 +3,41 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* Owlbrake: dark "calm coach" palette (design.md). The app always runs in dark mode. */
+@layer theme {
+  :root {
+    @variant light {
+      --radius: 0.875rem;
+    }
+
+    @variant dark {
+      --radius: 0.875rem;
+      --background: #0e1116;
+      --foreground: #e9e7e2;
+      --surface: #171b22;
+      --surface-foreground: #e9e7e2;
+      --surface-secondary: #1e232c;
+      --surface-secondary-foreground: #e9e7e2;
+      --surface-tertiary: #252b35;
+      --surface-tertiary-foreground: #e9e7e2;
+      --overlay: #171b22;
+      --overlay-foreground: #e9e7e2;
+      --muted: #8b9099;
+      --default: #252b35;
+      --default-foreground: #e9e7e2;
+      --accent: #3fbf9b;
+      --accent-foreground: #0e1116;
+      --field-background: #1e232c;
+      --field-foreground: #e9e7e2;
+      --success: #3fbf9b;
+      --success-foreground: #0e1116;
+      --warning: #e8a33d;
+      --warning-foreground: #0e1116;
+      --danger: #e0604a;
+      --danger-foreground: #0e1116;
+      --border: #252b35;
+      --separator: #2e3540;
+    }
+  }
+}

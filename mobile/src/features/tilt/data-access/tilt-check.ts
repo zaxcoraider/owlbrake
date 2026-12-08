@@ -4,16 +4,15 @@ import { AndroidImportance } from 'expo-notifications'
 import UsageStats from '../../../../modules/usage-stats'
 import { fetchTrades } from '@/features/api/owlbrake-api'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
-import { TRACKED_APPS } from '@/features/usage/data-access/apps'
+import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
 import { shouldNotify, tiltMessage, tiltScore, type TiltResult } from '@/features/tilt/util/tilt'
 
 export const TILT_CHANNEL = 'tilt'
-const SCROLL_PKGS = TRACKED_APPS.filter((a) => a.kind === 'chat' || a.kind === 'social').map((a) => a.pkg)
 
 async function scrollMinutesLastHour(now: number): Promise<number | null> {
   if (!UsageStats.hasPermission()) return null
-  const events = await UsageStats.getEvents(now - 3 * 3_600_000, now, SCROLL_PKGS)
+  const events = await UsageStats.getEvents(now - 3 * 3_600_000, now, scrollPkgs(owlStore.getOffPkgs()))
   const per = minutesByApp(buildSessions(events, now), now - 3_600_000, now)
   return Object.values(per).reduce((s, x) => s + x, 0)
 }

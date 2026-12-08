@@ -2,26 +2,25 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
+import { Link } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, AppState, Text, View } from 'react-native'
 
 import UsageStats from '../../../modules/usage-stats'
+import { SAMPLE_WALLET, useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { useInsights } from '@/features/insights/data-access/use-insights'
 import { InsightCard } from '@/features/insights/ui/insight-card'
 import { money } from '@/features/insights/util/insights'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { TiltCard } from '@/features/tilt/ui/tilt-card'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
-// A real, public, very active Solana trader wallet. Always labelled as a sample in the UI.
-export const SAMPLE_WALLET = 'D5DZxcFQ8uH3MLxvYu14P1B4BJyAv24xZWCe1eNB5dXK'
-
 export function InsightsFeature() {
-  const { account, connect } = useMobileWallet()
+  const { account, address } = useViewWallet()
+  const { connect } = useMobileWallet()
   const [override, setOverride] = useState<string | null>(null)
   const [typed, setTyped] = useState('')
-  const wallet = override ?? account?.address ?? null
+  const wallet = override ?? address
   const isSample = wallet === SAMPLE_WALLET
   const q = useInsights(wallet)
   const needsPhone = q.data ? !q.data.hasPhoneAccess : false
@@ -90,8 +89,6 @@ export function InsightsFeature() {
         )}
       </View>
 
-      {account && wallet === account.address ? <TiltCard wallet={wallet} /> : null}
-
       {q.isLoading ? (
         <View className="items-center gap-3 py-10">
           <ActivityIndicator />
@@ -106,7 +103,7 @@ export function InsightsFeature() {
         <>
           <Card className="gap-1 p-5">
             <Text className="text-xs uppercase tracking-wide text-foreground/50">
-              Realised profit/loss · {data.windowLabel}
+              Profit/loss on closed trades · {data.windowLabel}
             </Text>
             <Text
               className="text-3xl font-bold"
@@ -133,7 +130,23 @@ export function InsightsFeature() {
             </Card>
           ) : null}
 
-          {proven.length === 0 ? (
+          {data.trades.summary.trades > 0 ? (
+            <Link asChild href={{ params: { wallet: wallet ?? '' }, pathname: '/insights/report' }}>
+              <Button variant="outline">Weekly report card →</Button>
+            </Link>
+          ) : null}
+
+          {data.trades.summary.trades === 0 ? (
+            <Card className="gap-3 p-5">
+              <Text className="text-lg font-semibold text-foreground">No trades in the last 90 days</Text>
+              <Text className="text-sm leading-relaxed text-foreground/70">
+                This wallet hasn&apos;t swapped on Solana lately, so there&apos;s nothing to learn from yet. Trade as
+                usual and Owlbrake will start finding patterns, or see what it finds on a real trader&apos;s wallet.
+              </Text>
+              <Button onPress={() => setOverride(SAMPLE_WALLET)}>See the sample wallet</Button>
+            </Card>
+          ) : null}
+          {data.trades.summary.trades > 0 && proven.length === 0 ? (
             <Text className="text-foreground/70">
               Not enough closed trades yet to say anything for sure. Owlbrake only shows patterns it can back with 5+
               trades on each side.
@@ -142,9 +155,7 @@ export function InsightsFeature() {
           {proven.map((i) => (
             <InsightCard insight={i} key={i.id} />
           ))}
-          {waiting.map((i) => (
-            <InsightCard insight={i} key={i.id} />
-          ))}
+          {data.trades.summary.trades === 0 ? null : waiting.map((i) => <InsightCard insight={i} key={i.id} />)}
 
           <Text className="pb-4 text-center text-xs text-foreground/50">
             {data.trades.source} · Phone data stays on this phone

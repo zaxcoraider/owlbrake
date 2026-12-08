@@ -8,21 +8,23 @@ import { Text, View } from 'react-native'
 import { owlStore, type LastTilt } from '@/features/core/data-access/owlbrake-storage'
 import { runTiltCheck, setupNotifications, TILT_CHANNEL } from '@/features/tilt/data-access/tilt-check'
 import { registerTiltTask } from '@/features/tilt/data-access/tilt-task'
+import { TiltGauge } from '@/features/tilt/ui/tilt-gauge'
 import { tiltMessage } from '@/features/tilt/util/tilt'
+import { OWL, tiltColor } from '@/features/ui/owl'
 
-const COLOR = { calm: '#3FBF9B', tilt: '#E0604A', warming: '#E8A33D' } as const
 const LABEL = { calm: 'Calm', tilt: 'Tilting', warming: 'Warming up' } as const
 
-/** A simple 0–100 meter. */
-function Meter({ score, color }: { score: number; color: string }) {
-  return (
-    <View style={{ backgroundColor: 'rgba(156,163,175,0.2)', borderRadius: 6, height: 12, overflow: 'hidden' }}>
-      <View style={{ backgroundColor: color, height: 12, width: `${Math.max(2, score)}%` }} />
-    </View>
-  )
+/** One plain sentence under the gauge (design.md: "Calm. 12 min in trading apps this hour."). */
+function sentence(t: LastTilt | null): string {
+  if (!t) return 'Checking your last two hours…'
+  const top = [...t.parts].sort((a, b) => b.points - a.points)[0]
+  if (!top) return `${LABEL[t.level]}. No warning signs in the last 2 hours.`
+  const reason = top.reason.charAt(0).toUpperCase() + top.reason.slice(1)
+  return `${LABEL[t.level]}. ${reason}.`
 }
 
-export function TiltCard({ wallet }: { wallet: string }) {
+/** Home's main panel: live tilt gauge, why, and the background-warning switch. */
+export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boolean }) {
   const [last, setLast] = useState<LastTilt | null>(() => owlStore.getLastTilt())
   const [watching, setWatching] = useState(() => owlStore.getWatchedWallet() === wallet)
   const [muted, setMuted] = useState(() => owlStore.isMuted())
@@ -35,19 +37,19 @@ export function TiltCard({ wallet }: { wallet: string }) {
     try {
       const r = await runTiltCheck(wallet, { notify: false })
       setLast({ ...r, at: Date.now() })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+    } catch {
+      setError('Could not reach Owlbrake’s server. Check your internet and try again.')
     } finally {
       setBusy(false)
     }
   }
 
-  // Score once when the card first shows.
+  // Score once when the panel first shows (and when the wallet changes).
   useEffect(() => {
     let alive = true
     runTiltCheck(wallet, { notify: false })
       .then((r) => alive && setLast({ ...r, at: Date.now() }))
-      .catch(() => {})
+      .catch(() => alive && setError('Could not reach Owlbrake’s server. Pull to try again.'))
     return () => {
       alive = false
     }
@@ -67,71 +69,60 @@ export function TiltCard({ wallet }: { wallet: string }) {
 
   async function preview() {
     if (!(await setupNotifications())) return
-    const sample = last && last.score > 0 ? last : null
-    const msg = sample
-      ? tiltMessage(sample)
-      : { body: '3 buys within 15 min of a loss · it’s 1am. Want to call it a night?', title: 'Tilt 70/100 (preview)' }
+    const msg =
+      last && last.score > 0
+        ? tiltMessage(last)
+        : {
+            body: '3 buys within 15 min of a loss · it’s 1am. Want to call it a night?',
+            title: 'Tilt 70/100 (preview)',
+          }
     await Notifications.scheduleNotificationAsync({ content: msg, trigger: { channelId: TILT_CHANNEL } })
   }
 
-  const level = last?.level ?? 'calm'
-  const color = COLOR[level]
+  const score = last?.score ?? null
 
   return (
-    <Card className="gap-3 p-5">
-      <View className="flex-row items-end justify-between">
-        <View>
-          <Text className="text-xs uppercase tracking-wide text-foreground/50">Tilt right now</Text>
-          <Text className="text-4xl font-bold" style={{ color }}>
-            {last ? last.score : '–'}
-            <Text className="text-base text-foreground/50"> /100</Text>
-          </Text>
-        </View>
-        <Text className="text-lg font-semibold" style={{ color }}>
-          {LABEL[level]}
-        </Text>
-      </View>
-      <Meter color={color} score={last?.score ?? 0} />
-      {last && last.parts.length ? (
+    <Card className="gap-4 p-5">
+      <TiltGauge label={last ? LABEL[last.level] : 'tilt'} score={score} />
+      <Text style={{ color: last ? tiltColor(last.score) : OWL.fog, fontSize: 16, textAlign: 'center' }}>
+        {sentence(last)}
+      </Text>
+      {last && last.parts.length > 1 ? (
         <View className="gap-1">
           {last.parts.map((p) => (
-            <Text className="text-sm text-foreground/70" key={p.id}>
+            <Text key={p.id} style={{ color: OWL.fog, fontSize: 13 }}>
               +{p.points} · {p.reason}
             </Text>
           ))}
         </View>
-      ) : (
-        <Text className="text-sm text-foreground/60">No warning signs in the last 2 hours.</Text>
-      )}
-      {last ? (
-        <Text className="text-xs text-foreground/50">Checked {new Date(last.at).toLocaleTimeString()}</Text>
       ) : null}
-      {error ? <Text className="text-sm text-danger">{error}</Text> : null}
-
-      <View className="flex-row gap-2">
-        <Button className="flex-1" isDisabled={busy} size="sm" variant="outline" onPress={() => void check()}>
-          {busy ? 'Checking…' : 'Check now'}
-        </Button>
-        <Button className="flex-1" size="sm" variant="ghost" onPress={() => void preview()}>
-          Preview a warning
-        </Button>
+      {error ? <Text style={{ color: OWL.ember }}>{error}</Text> : null}
+      <View className="flex-row items-center justify-between">
+        <Text style={{ color: OWL.fog, fontSize: 12 }}>
+          {last ? `Checked ${new Date(last.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ' '}
+        </Text>
+        <View className="flex-row gap-1">
+          <Button isDisabled={busy} size="sm" variant="ghost" onPress={() => void check()}>
+            {busy ? 'Checking…' : 'Check now'}
+          </Button>
+          <Button size="sm" variant="ghost" onPress={() => void preview()}>
+            Preview warning
+          </Button>
+        </View>
       </View>
 
-      {watching ? (
-        <View className="flex-row items-center justify-between">
-          <Text className="flex-1 text-sm text-foreground/70">
-            Watching in the background (every ~15 min). Max 1 warning an hour.
+      {!canWatch ? null : watching ? (
+        <View className="flex-row items-center justify-between gap-3">
+          <Text style={{ color: OWL.fog, flex: 1, fontSize: 13 }}>
+            Watching in the background every ~15 min. At most 1 warning an hour.
           </Text>
-          <View className="items-center">
-            <Switch
-              isSelected={!muted}
-              onSelectedChange={(on: boolean) => {
-                owlStore.setMuted(!on)
-                setMuted(!on)
-              }}
-            />
-            <Text className="text-[10px] text-foreground/50">{muted ? 'Muted' : 'On'}</Text>
-          </View>
+          <Switch
+            isSelected={!muted}
+            onSelectedChange={(on: boolean) => {
+              owlStore.setMuted(!on)
+              setMuted(!on)
+            }}
+          />
         </View>
       ) : (
         <Button onPress={() => void turnOnWarnings()}>Warn me when I&apos;m tilting</Button>

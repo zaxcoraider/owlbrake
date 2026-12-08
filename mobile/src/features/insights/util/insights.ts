@@ -345,3 +345,10 @@ export function buildInsights(
   all.sort((a, b) => rank(a) - rank(b) || b.costUsd - a.costUsd)
   return { insights: all, pricedSells: sells.length }
 }
+
+/** Extra money lost on revenge buys vs your other buys (for the report card). 0 = no extra cost; null = not enough data. */
+export function revengeCost(trades: InsightTrade[]): number | null {
+  const r = revenge(pricedSells(trades), '')
+  if (r.status !== 'ok') return null
+  return r.verdict === 'worse' ? r.costUsd : 0
+}

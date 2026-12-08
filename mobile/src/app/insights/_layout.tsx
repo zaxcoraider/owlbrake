@@ -21,6 +21,7 @@ export default function InsightsLayout() {
           title: 'Insights',
         }}
       />
+      <Stack.Screen name="report" options={{ title: 'Weekly report card' }} />
     </Stack>
   )
 }

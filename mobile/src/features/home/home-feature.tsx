@@ -1,0 +1,137 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'expo-router'
+import { Card } from 'heroui-native/card'
+import { Pressable, Text, View } from 'react-native'
+
+import UsageStats from '../../../modules/usage-stats'
+import { fetchTrades } from '@/features/api/owlbrake-api'
+import { owlStore } from '@/features/core/data-access/owlbrake-storage'
+import { useViewWallet } from '@/features/core/data-access/use-view-wallet'
+import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
+import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { TiltCard } from '@/features/tilt/ui/tilt-card'
+import { CoinGeckoCredit, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
+import { scrollPkgs } from '@/features/usage/data-access/apps'
+import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
+import { ellipsify } from '@/features/wallet/util/ellipsify'
+
+function greeting(h: number) {
+  if (h < 5) return 'Still up?'
+  if (h < 12) return 'Good morning'
+  if (h < 18) return 'Good afternoon'
+  return 'Good evening'
+}
+
+function Stat({ label, value, color = OWL.text }: { label: string; value: string; color?: string }) {
+  return (
+    <View className="flex-1 gap-1">
+      <Label>{label}</Label>
+      <Num style={{ color, fontSize: 22, fontWeight: '700' }}>{value}</Num>
+    </View>
+  )
+}
+
+/** Today so far: trades, closed profit/loss, minutes in chat/social apps. */
+function useToday(wallet: string) {
+  return useQuery({
+    queryFn: async () => {
+      const t = now()
+      const midnight = new Date(t)
+      midnight.setHours(0, 0, 0, 0)
+      const start = midnight.getTime()
+      const res = await fetchTrades(wallet, 1)
+      const today = res.trades.filter((x) => Date.parse(x.time) >= start)
+      const pnl = today.reduce((s, x) => s + (x.pnlUsd ?? 0), 0)
+      let scrollMin: number | null = null
+      if (UsageStats.hasPermission()) {
+        const events = await UsageStats.getEvents(start, t, scrollPkgs(owlStore.getOffPkgs()))
+        scrollMin = Object.values(minutesByApp(buildSessions(events, t), start, t)).reduce((a, b) => a + b, 0)
+      }
+      return { pnl, scrollMin, trades: today.length }
+    },
+    enabled: !!wallet,
+    queryKey: ['owlbrake', 'today', wallet],
+    staleTime: 60_000,
+  })
+}
+
+function PledgeSummary({ wallet }: { wallet: string }) {
+  const open = owlStore
+    .getPledges()
+    .filter((p) => p.wallet === wallet && !p.result)
+    .sort((a, b) => b.start - a.start)[0]
+  const check = useQuery({
+    enabled: !!open,
+    queryFn: async () => checkPledge(open!, (await fetchTrades(wallet, 8)).trades, now()),
+    queryKey: ['owlbrake', 'pledge-check', open?.signature],
+  })
+  return (
+    <Link asChild href="/pledge">
+      <Pressable accessibilityRole="button">
+        <Card className="gap-2 p-5" style={{ borderLeftColor: OWL.violet, borderLeftWidth: 4 }}>
+          <Label color={OWL.violet}>Your pledge</Label>
+          {open ? (
+            <>
+              <Text style={{ color: OWL.text, fontSize: 17, fontWeight: '600' }}>
+                {PLEDGE_RULES.find((r) => r.id === open.rule)?.title}
+              </Text>
+              <Text style={{ color: check.data?.status === 'broken' ? OWL.ember : OWL.calm }}>
+                {check.data
+                  ? check.data.status === 'broken'
+                    ? 'Broken. Sign the result and start again.'
+                    : check.data.status === 'kept'
+                      ? 'Kept all 7 days! Sign the result.'
+                      : `Day ${check.data.dayNumber} of ${open.days}: kept so far`
+                  : 'Checking…'}
+              </Text>
+            </>
+          ) : (
+            <Text style={{ color: OWL.text }}>No pledge yet. Pick one rule for 7 days and sign it on Solana →</Text>
+          )}
+        </Card>
+      </Pressable>
+    </Link>
+  )
+}
+
+export function HomeFeature() {
+  const { account, address, isSample } = useViewWallet()
+  const today = useToday(address ?? '')
+  if (!address) return null // onboarding guarantees a wallet or sample mode
+  const d = today.data
+
+  return (
+    <ShellUiPage>
+      <View className="gap-1 pt-2">
+        <Heading>{greeting(new Date().getHours())}</Heading>
+        <Text style={{ color: OWL.fog }}>
+          {isSample ? 'Sample wallet (a real public trader) · ' : ''}
+          {ellipsify(address, 5)}
+        </Text>
+      </View>
+
+      <TiltCard canWatch={!!account && !isSample} wallet={address} />
+
+      <Card className="gap-3 p-5">
+        <Label>Today so far</Label>
+        {today.error ? (
+          <Text style={{ color: OWL.ember }}>Couldn&apos;t load today&apos;s trades. Try again in a minute.</Text>
+        ) : (
+          <View className="flex-row gap-3">
+            <Stat label="Trades" value={d ? String(d.trades) : '–'} />
+            <Stat
+              color={!d ? OWL.text : d.pnl < 0 ? OWL.ember : OWL.calm}
+              label="Profit/loss"
+              value={d ? money(d.pnl) : '–'}
+            />
+            <Stat label="Chat apps" value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`} />
+          </View>
+        )}
+      </Card>
+
+      {account ? <PledgeSummary wallet={address} /> : null}
+
+      <CoinGeckoCredit extra="phone data stays on this phone" />
+    </ShellUiPage>
+  )
+}

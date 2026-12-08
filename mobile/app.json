@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0E1116",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -10,7 +10,7 @@
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "package": "com.anonymous.mobile",
+      "package": "com.owlbrake.app",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -21,7 +21,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "Mobile",
+    "name": "Owlbrake",
     "orientation": "portrait",
     "plugins": [
       [
@@ -37,21 +37,23 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 160
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0E1116"
         }
       ],
       "expo-status-bar",
       "expo-font",
-      "expo-background-task"
+      "expo-background-task",
+      "expo-sharing"
     ],
-    "scheme": "mobile",
-    "slug": "mobile",
-    "userInterfaceStyle": "automatic",
+    "scheme": "owlbrake",
+    "slug": "owlbrake",
+    "userInterfaceStyle": "dark",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
-    }
+    },
+    "version": "0.1.0"
   }
 }

@@ -1,5 +1,6 @@
 import UsageStats from '../../../../modules/usage-stats'
-import { TRACKED_APPS } from '@/features/usage/data-access/apps'
+import { owlStore } from '@/features/core/data-access/owlbrake-storage'
+import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions } from '@/features/usage/util/sessions'
 import { localClock, type PhoneData } from '@/features/insights/util/insights'
 
@@ -7,12 +8,12 @@ import { localClock, type PhoneData } from '@/features/insights/util/insights'
 
 const DAY = 86_400_000
 const LOOKBACK_DAYS = 90
-const SCROLL_PKGS = TRACKED_APPS.filter((a) => a.kind === 'chat' || a.kind === 'social').map((a) => a.pkg)
 
 /** null = no usage access yet. */
 export async function loadPhoneData(now = Date.now()): Promise<PhoneData | null> {
   if (!UsageStats.hasPermission()) return null
   const from = now - LOOKBACK_DAYS * DAY
+  const SCROLL_PKGS = scrollPkgs(owlStore.getOffPkgs())
 
   const events = await UsageStats.getEvents(from, now, SCROLL_PKGS)
   const sessions = buildSessions(events, now)
