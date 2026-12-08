@@ -1,5 +1,6 @@
 import "server-only";
-import { MAX_PNL_PAGES } from "@/config/thresholds";
+import { MAX_PNL_PAGES, MAX_TRADE_PAGES } from "@/config/thresholds";
+import type { RawTrade } from "@/lib/pnl";
 
 // Every CoinGecko call goes through this file. The key never leaves the server.
 const BASE = "https://pro-api.coingecko.com/api/v3";
@@ -108,4 +109,51 @@ export async function getWalletPnl(
     if (stats.length < 100) break;
   }
   return { byMint, complete: byMint.size >= total };
+}
+
+type TradesResp = {
+  data?: { attributes: Record<string, unknown> }[];
+  meta?: { next_cursor?: string | null };
+};
+
+export type WalletTradesResult = {
+  trades: RawTrade[];
+  /** true if we stopped at MAX_TRADE_PAGES before reaching the start of the window */
+  capped: boolean;
+};
+
+/**
+ * Every swap a wallet made between two ISO dates, newest first.
+ * 300 per page (the max), following the cursor, capped at MAX_TRADE_PAGES pages.
+ */
+export async function getWalletTrades(
+  wallet: string,
+  fromIso: string,
+  toIso: string,
+): Promise<WalletTradesResult> {
+  const trades: RawTrade[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < MAX_TRADE_PAGES; page++) {
+    const qs = new URLSearchParams({ per_page: "300", from: fromIso, to: toIso });
+    if (cursor) qs.set("cursor", cursor);
+    const resp: TradesResp = await cg<TradesResp>(
+      `/onchain/networks/solana/wallets/${wallet}/trades?${qs.toString()}`,
+    );
+    for (const { attributes: a } of resp.data ?? []) {
+      trades.push({
+        txHash: String(a.tx_hash),
+        time: String(a.block_timestamp),
+        gaveMint: String(a.from_token_address),
+        gaveAmount: num(a.from_token_amount) ?? 0,
+        gavePriceUsd: num(a.price_from_in_usd) ?? 0,
+        gotMint: String(a.to_token_address),
+        gotAmount: num(a.to_token_amount) ?? 0,
+        gotPriceUsd: num(a.price_to_in_usd) ?? 0,
+        volumeUsd: num(a.volume_in_usd) ?? 0,
+      });
+    }
+    cursor = resp.meta?.next_cursor ?? null;
+    if (!cursor || (resp.data ?? []).length === 0) return { trades, capped: false };
+  }
+  return { trades, capped: cursor !== null };
 }
