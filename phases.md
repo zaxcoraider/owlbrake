@@ -44,10 +44,10 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 **Done when:** you open the app and see at least 3 true insights about your own wallet + phone.
 
 ## Phase 3: Live tilt score + Solana pledge (Thu 11 Dec)
-- [ ] Tilt score (0–100) + gauge on the Home screen
-- [ ] Background task every ~15 min + local notification (max 1/hour, mute option)
-- [ ] Pledge flow: pick rule → build Memo tx → sign + send via MWA on **mainnet** → explorer link
-- [ ] Pledge check against real trades → kept/broken → sign result memo → streak
+- [x] Tilt score (0–100, 5 tested signals) + meter card at the top of Insights
+- [x] Background task every ~15 min + local notification (max 1/hour, mute switch). Verified on emulator: task runs when app is closed
+- [ ] Pledge flow built (3 rules, memo preview, MWA send, explorer link). Needs devnet test SOL to test the send; mainnet pledge = user's call
+- [x] Pledge check against real trades → kept/broken → sign result memo → streak (code + 7 tests)
 - [ ] Test the notification for real (trade at night on a tiny amount, or a test trigger)
 
 **Done when:** your phone warns you on its own, and a pledge is visible on a Solana explorer.

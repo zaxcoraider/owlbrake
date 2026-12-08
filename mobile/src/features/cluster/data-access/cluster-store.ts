@@ -56,7 +56,8 @@ export const DEFAULT_CLUSTERS = [
   {
     id: 'solana:mainnet' as SolanaClusterId,
     label: 'Mainnet',
-    url: '',
+    // Public endpoint: fine for a few reads + one pledge send. No key in the app.
+    url: 'https://api.mainnet-beta.solana.com',
   },
 ] as const satisfies readonly Omit<AppCluster, 'isEnabled'>[]
 
@@ -137,7 +138,8 @@ function normalizeState(value: unknown) {
     const storedCluster = stored.clusters?.find((item) => item.id === cluster.id)
     return createAppCluster({
       ...cluster,
-      url: storedCluster?.url ?? cluster.url,
+      // An empty saved URL falls back to the default (Mainnet used to ship without one).
+      url: storedCluster?.url || cluster.url,
     })
   })
   const fallbackCluster = findFallbackCluster(clusters, stored.clusterId)

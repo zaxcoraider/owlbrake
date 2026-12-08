@@ -10,6 +10,7 @@ import { useInsights } from '@/features/insights/data-access/use-insights'
 import { InsightCard } from '@/features/insights/ui/insight-card'
 import { money } from '@/features/insights/util/insights'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { TiltCard } from '@/features/tilt/ui/tilt-card'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
@@ -88,6 +89,8 @@ export function InsightsFeature() {
           </Button>
         )}
       </View>
+
+      {account && wallet === account.address ? <TiltCard wallet={wallet} /> : null}
 
       {q.isLoading ? (
         <View className="items-center gap-3 py-10">
