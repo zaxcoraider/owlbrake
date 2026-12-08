@@ -6,14 +6,22 @@ The running log of decisions, status and open questions. Newest first. Update it
 **Decided 8 Dec: build Owlbrake (was "Tilt") for the Seeker track.** An Android app that links phone-usage habits (Android UsageStatsManager) with Solana memecoin trades (CoinGecko wallet trades) → personal insights, live tilt score + notifications, cooldown pledge signed on Solana.
 Plan docs (all rewritten 8 Dec): `prd.md`, `architecture.md`, `phases.md`, `design.md`, `rules.md`, `Hackathondetails.md`. Old Lossmint docs are in `archive/lossmint/`.
 
-**Phase 0 DONE 8 Dec (on emulator):** app scaffolded in `/mobile` (expo-kit-wallet), runs on emulator `Medium_Phone_API_37.0`, connect + sign message with Fake Wallet ✅. Start the app: `cd mobile && npm run android` (emulator must be running: `emulator -avd Medium_Phone_API_37.0`). Still open: Helius key rotation (user), real-phone test (user has no USB cable yet; wireless debugging is an option), X handle check.
-**Next:** wait for the user's "go phase 1" (see phases.md). Go phase by phase, never start the next one without their OK.
+**STATUS (end of 8 Dec session): Phases 0–3 DONE, Phase 4 MOSTLY DONE.** Last commit `41a374e` (pushed). Checklist with what's left: `phases.md` Phase 4.
+- Backend live: https://owlbrake.vercel.app (CoinGecko key = Vercel sensitive env var). Redeploy: `npx vercel deploy --prod` from repo root.
+- App id `com.owlbrake.app`, scheme `owlbrake://`. Dev: start emulator `emulator -avd Medium_Phone_API_37.0`, then `cd mobile && npm run android`.
+- Release APK: `cd mobile/android && ./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`. Tested on emulator 8 Dec (onboarding, wallet connect, tilt, background task). 145 MB, signed with debug key.
+- Devnet pledge verified on-chain 8 Dec (sig `3XoZSqpL…`).
+
+**Next (wait for the user's word):**
+- "go" → shrink APK (build only arm64-v8a + x86_64), restyle Pledge screen, hand-test error states (backend down, wallet rejects signing).
+- "cable" → real-phone test over USB (GO/NO-GO #2: real usage history, real tilt warning, phone insights).
+- Then Phase 5 (real users) and Phase 6 (README, GitHub Release, video, submit). Every post / publish / submit / real spend needs the user's OK.
 
 **Open items:**
 1. **Name: Owlbrake** (user chose 8 Dec). Other free names found: Degen Doctor, Bag Coach. "Tilt" is taken everywhere. Checked 8 Dec: free .com AND .app + npm: `owlbrake`, `degendetox`, `nightowltrade`. Taken .com: tilt, tiltmeter, tiltproof, tiltwise, tiltbreak, sobrr, kalmo, pausr, steadyhand, owlhour, lastswap, nightswap. X handles not checked.
 2. **User: rotate the Helius key** (printed in tool output on 6 Dec). Paste into `.env.local`, never in chat.
 3. User has an Android phone and knows React Native (confirmed 8 Dec).
-4. GitHub repo created 8 Dec: https://github.com/zaxcoraider/owlbrake (PRIVATE; must be public by submission; memory.md + research/ are in it, so review before going public). No Vercel deploy yet.
+4. GitHub repo created 8 Dec: https://github.com/zaxcoraider/owlbrake (PRIVATE; must be public by submission; memory.md + research/ are in it, so review before going public). Vercel deploy live since Phase 1.
 
 **Time left:** submission closes 15 Dec 23:59 UTC. Aim for 14 Dec.
 
