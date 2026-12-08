@@ -9,15 +9,17 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 ## Phase 0: Setup (Mon 8 Dec) ⏱ ~3 h
 - [ ] **You:** rotate the Helius key, paste the new one into `.env.local` (never in chat)
 - [ ] **You:** on your Android phone, enable Developer options + USB debugging, install Phantom (or Solflare) and the Solana Mobile **Fake Wallet**
-- [ ] **You:** install Android Studio (SDK + emulator) if not already there
-- [ ] Install the Solana Mobile agent skills (`npx skills add solana-mobile/solana-mobile-skills -g -y`)
-- [ ] Scaffold the app: `npx solana-mobile@latest create` → Expo template → into `/mobile`
-- [ ] Run it on your phone. **Connect + sign with the Fake Wallet and with Phantom** before any feature code (track instruction)
-- [ ] Delete the parked Lossmint UI + `/api/scan` (your OK first); keep and trim `lib/coingecko.ts`
-- [ ] Pick a real name (check GitHub, npm, .com/.app, X, hackathon list)
-- [ ] First commit (no keys!). Create a **public** GitHub repo (your OK first)
+- [x] **You:** install Android Studio (SDK + emulator): done 8 Dec (Java 17 via Homebrew openjdk@17, paths in ~/.zshrc)
+- [x] Install the Solana Mobile agent skills (`npx skills add solana-mobile/solana-mobile-skills -g -y`)
+- [x] Scaffold the app: `npx solana-mobile@latest create mobile --template expo-kit-wallet`
+- [x] Run it on the **emulator** + **connect + sign message with the Fake Wallet**: ✅ 8 Dec
+- [ ] Same on your real phone with Phantom (waiting for a USB cable)
+- [x] Delete the parked Lossmint UI + `/api/scan` (OK'd 8 Dec); `lib/coingecko.ts` kept
+- [x] Name: **Owlbrake** (X handle: user to check)
+- [x] First commit (key scan clean) + GitHub repo https://github.com/zaxcoraider/owlbrake (private for now)
 
 **Done when:** the template app runs on your phone and a message gets signed through MWA.
+**Status 8 Dec: DONE on the emulator.** Real-phone check moves to Phase 1 (needs a USB cable).
 
 ## Phase 1: Data foundations + two go/no-go tests (Tue 9 Dec)
 - [x] ~~GO/NO-GO #1: does CoinGecko give a wallet's trades with timestamps?~~ **GO (tested 8 Dec):** `/onchain/networks/solana/wallets/{addr}/trades`, 100 per page + cursor

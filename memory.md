@@ -6,7 +6,8 @@ The running log of decisions, status and open questions. Newest first. Update it
 **Decided 8 Dec: build Owlbrake (was "Tilt") for the Seeker track.** An Android app that links phone-usage habits (Android UsageStatsManager) with Solana memecoin trades (CoinGecko wallet trades) → personal insights, live tilt score + notifications, cooldown pledge signed on Solana.
 Plan docs (all rewritten 8 Dec): `prd.md`, `architecture.md`, `phases.md`, `design.md`, `rules.md`, `Hackathondetails.md`. Old Lossmint docs are in `archive/lossmint/`.
 
-**Next:** wait for the user's "go phase 0" (see phases.md). Go phase by phase, never start the next one without their OK.
+**Phase 0 DONE 8 Dec (on emulator):** app scaffolded in `/mobile` (expo-kit-wallet), runs on emulator `Medium_Phone_API_37.0`, connect + sign message with Fake Wallet ✅. Start the app: `cd mobile && npm run android` (emulator must be running: `emulator -avd Medium_Phone_API_37.0`). Still open: Helius key rotation (user), real-phone test (user has no USB cable yet; wireless debugging is an option), X handle check.
+**Next:** wait for the user's "go phase 1" (see phases.md). Go phase by phase, never start the next one without their OK.
 
 **Open items:**
 1. **Name: Owlbrake** (user chose 8 Dec). Other free names found: Degen Doctor, Bag Coach. "Tilt" is taken everywhere. Checked 8 Dec: free .com AND .app + npm: `owlbrake`, `degendetox`, `nightowltrade`. Taken .com: tilt, tiltmeter, tiltproof, tiltwise, tiltbreak, sobrr, kalmo, pausr, steadyhand, owlhour, lastswap, nightswap. X handles not checked.
@@ -39,7 +40,7 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - Pattern worth noting: local, country/community-specific consumer apps stand out (Nisab zakat, India VDA tax, Bitkub baht route).
 
 ## Status
-- **Phase:** plan written, waiting for "go phase 0"
+- **Phase:** Phase 0 done (emulator); waiting for "go phase 1"
 - **Last updated:** 8 Dec 2026
 
 ## Decisions
