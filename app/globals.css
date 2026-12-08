@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f6f4ee;
+  --ink: #1b1b1a;
+  --graphite: #8a877f;
+  --line: #e2ded4;
+  --mint: #2fbf8f;
+  --brick: #b4553f;
+  --ash: #6e6a63;
+  --inkblue: #2d4b73;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151514;
+    --ink: #f1eee6;
+    --graphite: #9a968c;
+    --line: #2c2b28;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-line: var(--line);
+  --color-mint: var(--mint);
+  --color-brick: var(--brick);
+  --color-ash: var(--ash);
+  --color-inkblue: var(--inkblue);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans-ui);
+  --font-mono: var(--font-mono-num);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans-ui), system-ui, sans-serif;
+}
+
+.num {
+  font-family: var(--font-mono-num), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* wallet button to match the ledger look */
+.wallet-adapter-button-trigger {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  border-radius: 999px !important;
+  font-family: var(--font-sans-ui) !important;
+  height: 44px !important;
+}
