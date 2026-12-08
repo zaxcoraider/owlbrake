@@ -120,40 +120,66 @@ export type WalletTradesResult = {
   trades: RawTrade[];
   /** true if we stopped at MAX_TRADE_PAGES before reaching the start of the window */
   capped: boolean;
+  /** Trades are complete from this time (ms) on. Equals the requested start unless capped. */
+  coveredFromMs: number;
 };
 
 /**
  * Every swap a wallet made between two ISO dates, newest first.
  * 300 per page (the max), following the cursor, capped at MAX_TRADE_PAGES pages.
  */
+/** CoinGecko rejects a wallet-trades window longer than this ("window cannot exceed 30 days"). */
+const TRADE_WINDOW_MS = 30 * 86_400_000;
+// CoinGecko wants YYYY-MM-DDTHH:MM
+const cgIso = (ms: number) => new Date(ms).toISOString().slice(0, 16);
+
+/**
+ * All swaps of a wallet between two times, newest 30-day chunk first.
+ * One page budget (MAX_TRADE_PAGES) is shared by all chunks. If it runs out, `capped` is true
+ * and `coveredFromMs` says how far back the data really goes (only trades after it are complete).
+ */
 export async function getWalletTrades(
   wallet: string,
-  fromIso: string,
-  toIso: string,
+  fromMs: number,
+  toMs: number,
 ): Promise<WalletTradesResult> {
   const trades: RawTrade[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < MAX_TRADE_PAGES; page++) {
-    const qs = new URLSearchParams({ per_page: "300", from: fromIso, to: toIso });
-    if (cursor) qs.set("cursor", cursor);
-    const resp: TradesResp = await cg<TradesResp>(
-      `/onchain/networks/solana/wallets/${wallet}/trades?${qs.toString()}`,
-    );
-    for (const { attributes: a } of resp.data ?? []) {
-      trades.push({
-        txHash: String(a.tx_hash),
-        time: String(a.block_timestamp),
-        gaveMint: String(a.from_token_address),
-        gaveAmount: num(a.from_token_amount) ?? 0,
-        gavePriceUsd: num(a.price_from_in_usd) ?? 0,
-        gotMint: String(a.to_token_address),
-        gotAmount: num(a.to_token_amount) ?? 0,
-        gotPriceUsd: num(a.price_to_in_usd) ?? 0,
-        volumeUsd: num(a.volume_in_usd) ?? 0,
-      });
-    }
-    cursor = resp.meta?.next_cursor ?? null;
-    if (!cursor || (resp.data ?? []).length === 0) return { trades, capped: false };
+  const seen = new Set<string>();
+  let pagesLeft = MAX_TRADE_PAGES;
+  for (let chunkTo = toMs; chunkTo > fromMs; chunkTo -= TRADE_WINDOW_MS) {
+    const chunkFrom = Math.max(fromMs, chunkTo - TRADE_WINDOW_MS);
+    let cursor: string | null = null;
+    let oldestInChunk = chunkTo;
+    do {
+      if (pagesLeft === 0) return { trades, capped: true, coveredFromMs: oldestInChunk };
+      pagesLeft--;
+      const qs = new URLSearchParams({ per_page: "300", from: cgIso(chunkFrom), to: cgIso(chunkTo) });
+      if (cursor) qs.set("cursor", cursor);
+      const resp: TradesResp = await cg<TradesResp>(
+        `/onchain/networks/solana/wallets/${wallet}/trades?${qs.toString()}`,
+      );
+      const rows = resp.data ?? [];
+      for (const { attributes: a } of rows) {
+        const time = String(a.block_timestamp);
+        // Neighbouring chunks share their edge minute: skip a row we already have.
+        const key = `${a.tx_hash}|${a.from_token_address}|${a.to_token_address}|${a.from_token_amount}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        oldestInChunk = Math.min(oldestInChunk, Date.parse(time));
+        trades.push({
+          txHash: String(a.tx_hash),
+          time,
+          gaveMint: String(a.from_token_address),
+          gaveAmount: num(a.from_token_amount) ?? 0,
+          gavePriceUsd: num(a.price_from_in_usd) ?? 0,
+          gotMint: String(a.to_token_address),
+          gotAmount: num(a.to_token_amount) ?? 0,
+          gotPriceUsd: num(a.price_to_in_usd) ?? 0,
+          volumeUsd: num(a.volume_in_usd) ?? 0,
+        });
+      }
+      cursor = rows.length ? (resp.meta?.next_cursor ?? null) : null;
+    } while (cursor);
   }
-  return { trades, capped: cursor !== null };
+  return { trades, capped: false, coveredFromMs: fromMs };
 }

@@ -1,0 +1,21 @@
+import { useQuery } from '@tanstack/react-query'
+
+import { fetchTrades } from '@/features/api/owlbrake-api'
+import { loadPhoneData } from '@/features/insights/data-access/phone-data'
+import { buildInsights } from '@/features/insights/util/insights'
+
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
+export function useInsights(wallet: string | null) {
+  return useQuery({
+    enabled: !!wallet,
+    queryFn: async () => {
+      const [trades, phone] = await Promise.all([fetchTrades(wallet!, 90), loadPhoneData().catch(() => null)])
+      const windowLabel = trades.capped ? `since ${fmtDate(trades.coveredFrom)}` : `last ${trades.window.days} days`
+      const result = buildInsights(trades.trades, phone, { windowLabel })
+      return { ...result, hasPhoneAccess: phone !== null, phone, trades, windowLabel }
+    },
+    queryKey: ['owlbrake', 'insights', wallet],
+    staleTime: 5 * 60_000,
+  })
+}

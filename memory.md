@@ -68,6 +68,7 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - Wallet trades: per_page max 300; `from`/`to` ISO (`YYYY-MM-DDTHH:MM`), must be sent together.
 - Our average-cost PnL matched CoinGecko `/pnl` per token to the cent (8 tokens, sample wallet).
 - Sample wallet D5DZ… did 230 trades in 7 days: great demo data.
+- 8 Dec: CoinGecko wallet trades reject from/to windows over 30 days (400 "window cannot exceed 30 days"). Backend fetches newest 30-day chunk first, shared page budget (12 pages = 3,600 trades), returns `coveredFrom`.
 - Emulator reaches the Mac's `next dev` at http://10.0.2.2:3000 (EXPO_PUBLIC_API_URL default).
 
 ## Open questions (Owlbrake)

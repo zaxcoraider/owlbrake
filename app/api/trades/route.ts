@@ -24,11 +24,9 @@ export async function GET(request: NextRequest) {
 
   const to = new Date();
   const from = new Date(to.getTime() - days * 86_400_000);
-  // CoinGecko wants YYYY-MM-DDTHH:MM
-  const iso = (d: Date) => d.toISOString().slice(0, 16);
 
   try {
-    const { trades: raw, capped } = await getWalletTrades(wallet, iso(from), iso(to));
+    const { trades: raw, capped, coveredFromMs } = await getWalletTrades(wallet, from.getTime(), to.getTime());
     const { trades, summary } = computeWalletPnl(raw);
 
     // Look up names/prices for the most-traded tokens.
@@ -46,6 +44,7 @@ export async function GET(request: NextRequest) {
       wallet,
       window: { from: from.toISOString(), to: to.toISOString(), days },
       capped, // true = more trades exist than we fetched
+      coveredFrom: new Date(coveredFromMs).toISOString(), // trades are complete from here on
       summary,
       trades, // oldest first
       tokens: Object.fromEntries(markets),

@@ -18,6 +18,8 @@ export type TradesResponse = {
   wallet: string
   window: { from: string; to: string; days: number }
   capped: boolean
+  /** Trades are complete from this time on (later than window.from when capped). */
+  coveredFrom: string
   summary: {
     trades: number
     buys: number
@@ -36,7 +38,7 @@ export type TradesResponse = {
   source: string
 }
 
-export async function fetchTrades(wallet: string, days = 30): Promise<TradesResponse> {
+export async function fetchTrades(wallet: string, days = 90): Promise<TradesResponse> {
   const res = await fetch(`${API_URL}/api/trades?wallet=${encodeURIComponent(wallet)}&days=${days}`)
   const body = await res.json()
   if (!res.ok) throw new Error(body?.error ?? `Backend error ${res.status}`)

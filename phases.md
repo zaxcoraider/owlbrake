@@ -34,12 +34,12 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 **Done when:** the app on your phone shows your real trades with PnL and your real phone usage.
 
 ## Phase 2: Insights (Wed 10 Dec)
-- [ ] `src/insights` engine (pure TS) + tests: time of day, revenge buys, overtrading days, hold time
-- [ ] Phone insights: screen time before a buy, doom-scroll days, Telegram→wallet switch
-- [ ] Min-sample rule (hide groups under 5 trades), "based on last N trades" labels
-- [ ] Insights screen: cards with the big number, the sample size and a tiny chart
-- [ ] "Try a sample wallet" (a real public trader wallet, clearly labelled)
-- [ ] Check insights by hand on 2 wallets
+- [x] Insights engine `mobile/src/features/insights/util/insights.ts` + 11 tests: time of day, revenge buys, busy days, hold time
+- [x] Phone insights coded + tested: scrolling before a buy, doom-scroll days, buying straight from chat (real-phone check pending)
+- [x] Min-sample rule (5 trades / 3 days per side), "no real difference" under a 10% gap, window labels
+- [x] Insights tab: PnL header, cards with claim + proof + compare bars + hour chart
+- [x] "Try a sample wallet" (D5DZ…, labelled "a real public trader")
+- [ ] Check insights by hand on 2 wallets (1 done: sample wallet matches an independent Python check)
 
 **Done when:** you open the app and see at least 3 true insights about your own wallet + phone.
 
