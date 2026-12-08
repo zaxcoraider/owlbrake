@@ -71,6 +71,8 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - Emulator reaches the Mac's `next dev` at http://10.0.2.2:3000 (EXPO_PUBLIC_API_URL default).
 
 ## Open questions (Owlbrake)
+- 8 Dec: GO/NO-GO #2 (days of usage history on day one) still pending: user has no USB cable yet ("cable later"). Run it via Tools > Owlbrake data check on the real phone as soon as it's connected.
+- Backend live at https://owlbrake.vercel.app (Vercel project zaxcoraiders-projects/owlbrake).
 - [x] Wallet trades with timestamps from CoinGecko? **GO (8 Dec):** `/onchain/networks/solana/wallets/{addr}/trades`, 100/page + cursor, has block_timestamp, kind, USD prices.
 - [ ] How many days of usage events does Android return on first install? (Phase 1 go/no-go)
 - [ ] Which Solana Mobile template (Expo) fits best? Check when scaffolding.
