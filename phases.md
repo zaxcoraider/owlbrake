@@ -27,7 +27,7 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 - [ ] **GO/NO-GO #2:** on first install, how many days of usage events does your phone return? (≥3 days = great; only daily totals = adjust insights; nothing = phone insights collect from install day only)
 - [x] Backend `/api/trades` (300/page, cursor, cap 2,100, cache, validation, rate limit) + `lib/pnl.ts` with 7 unit tests
 - [x] Token names/prices included in `/api/trades` (separate `/api/tokens` not needed yet)
-- [ ] Deploy backend to Vercel (your OK first) with the key in Vercel env vars
+- [x] Backend live: https://owlbrake.vercel.app (key stored as Vercel sensitive env var)
 - [x] Debug screen in the app (Tools → Owlbrake data check): trades with PnL + app usage
 - [x] Hand-check PnL: 8 tokens vs CoinGecko `/pnl`, all match to the cent (8 Dec)
 
