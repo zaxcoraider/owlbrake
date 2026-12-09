@@ -58,12 +58,15 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 - [x] Empty states: wallet with no trades (offers sample wallet), report card blocks need 3+ trades, revenge cost "not enough data" vs "no extra cost"
 - [x] Backend down (9 Dec, emulator offline): 25s timeout, plain messages, Home shows "Last known (time)" in grey, recovers when online
 - [x] Not enough SOL: plain message before the wallet opens
-- [ ] Wallet rejects signing: test on the real phone with Phantom (Fake Wallet has no devnet SOL)
+- [x] Wallet decline (connect + sign) shows a plain sentence (emulator, 9 Dec); [ ] recheck with Phantom on the real phone
 - [x] APK 145 MB → 85 MB (arm64-v8a + x86_64 only, resource shrinking), set in app.json so prebuild keeps it
 - [x] "Data by CoinGecko API" on Home, Insights, report card, Settings; privacy text + delete everything
 - [x] Release APK works on the emulator with Fake Wallet: onboarding, wallet connect, tilt check, background task with app closed (8 Dec)
 - [ ] Release APK on a **second** real phone (waiting on cable / friend)
-- [ ] Nice-to-have if on time: widget → Seeker Genesis Token badge
+- [x] Seeker Genesis Token badge + .skr name (9 Dec)
+- [x] Sponsored devnet fees: judges with 0 SOL can pledge (9 Dec, verified tx 2rSqcjTy…)
+- [x] Release signing key, brand kit, motion pass (9 Dec)
+- [ ] Nice-to-have if on time: widget
 
 **Done when:** a stranger can install the APK and get their first insight without your help.
 

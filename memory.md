@@ -2,37 +2,34 @@
 
 The running log of decisions, status and open questions. Newest first. Update it every work session.
 
-## ▶ START HERE NEXT SESSION (saved 8 Dec 2026)
-**Decided 8 Dec: build Owlbrake (was "Tilt") for the Seeker track.** An Android app that links phone-usage habits (Android UsageStatsManager) with Solana memecoin trades (CoinGecko wallet trades) → personal insights, live tilt score + notifications, cooldown pledge signed on Solana.
-Plan docs (all rewritten 8 Dec): `prd.md`, `architecture.md`, `phases.md`, `design.md`, `rules.md`, `Hackathondetails.md`. Old Lossmint docs are in `archive/lossmint/`.
+## ▶ START HERE NEXT SESSION (saved 9 Dec 2026, end of day)
+**Owlbrake** (Seeker track): Android app linking phone-usage habits (UsageStatsManager) with Solana memecoin trades (CoinGecko wallet trades) → insights, live tilt score + warnings, cooldown pledge signed on Solana. Plan docs: `prd.md`, `architecture.md`, `phases.md`, `design.md`, `rules.md`, `Hackathondetails.md`.
 
-**STATUS (end of 8 Dec session): Phases 0–3 DONE, Phase 4 MOSTLY DONE.** Last commit `41a374e` (pushed). Checklist with what's left: `phases.md` Phase 4.
-- Backend live: https://owlbrake.vercel.app (CoinGecko key = Vercel sensitive env var). Redeploy: `npx vercel deploy --prod` from repo root.
-- App id `com.owlbrake.app`, scheme `owlbrake://`. Dev: start emulator `emulator -avd Medium_Phone_API_37.0`, then `cd mobile && npm run android`.
-- Release APK: `cd mobile/android && ./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`. Tested on emulator 8 Dec (onboarding, wallet connect, tilt, background task). 145 MB, signed with debug key.
-- Devnet pledge verified on-chain 8 Dec (sig `3XoZSqpL…`).
+**STATUS: Phases 0–4 done except real-phone checks.** Last commit `fcfbf38` (pushed to private repo https://github.com/zaxcoraider/owlbrake).
 
-**Next (wait for the user's word):**
-- "go" → shrink APK (build only arm64-v8a + x86_64), restyle Pledge screen, hand-test error states (backend down, wallet rejects signing).
-- "cable" → real-phone test over USB (GO/NO-GO #2: real usage history, real tilt warning, phone insights).
-- Then Phase 5 (real users) and Phase 6 (README, GitHub Release, video, submit). Every post / publish / submit / real spend needs the user's OK.
+**Done 9 Dec (all verified on emulator):**
+- APK 145 → 85 MB; Pledge restyled; friendly errors (backend down, wallet decline "You cancelled in the wallet…", not enough SOL).
+- Brand kit in `brand/` (owl mark, logo, X header, README header, avatar; `make-brand.mjs` regenerates).
+- Motion: animated splash (native → JS hand-off), tab/stack transitions, dark nav theme, ambient glow by tilt level, gauge count-up, sparks on sign, owl loader. Respects reduce-motion.
+- Seeker: `.skr` name (primary, else first owned via getSkrDomains) + "◆ SEEKER" badge if wallet holds Seeker Genesis Token (`wallet-identity.tsx`), on Home + Pledge.
+- Release signing: keystore `~/.owlbrake/owlbrake-upload.jks` (alias owlbrake), password only in `~/.gradle/gradle.properties`; config plugin `mobile/plugins/with-release-signing.js`. **User must back these up** (needed for dApp Store updates).
+- Template dev screens (tools/, wallet/) redirect away in release; package renamed.
+- **Sponsored devnet fees:** `POST /api/sponsor-pledge` (app/api/sponsor-pledge, lib/sponsor.ts) builds a memo-only tx with Owlbrake's devnet wallet `fsSUmcdqd6TD2KYn8j972nsYukzAb2NEChzAGZg3UBF` as fee payer; app (`execute-sponsored-memo.ts`) has the wallet sign, sends with network retry. Only Owlbrake memo formats, per-IP + 6/wallet/hour limits. Falls back to user-paid if sponsor unavailable. Key: `SPONSOR_SECRET_KEY` in `.env.local` + Vercel (sensitive). Funded 5 devnet SOL. Verified: 0-SOL Fake Wallet pledge tx `2rSqcjTy…` (fee paid by sponsor).
+- Public devnet RPC faucet is CLOSED (410) — that's why sponsoring exists. Test-SOL card (copy address / faucet / re-check) only shows on testnet, or devnet if sponsor fails.
 
-**Open items:**
-1. **Name: Owlbrake** (user chose 8 Dec). Other free names found: Degen Doctor, Bag Coach. "Tilt" is taken everywhere. Checked 8 Dec: free .com AND .app + npm: `owlbrake`, `degendetox`, `nightowltrade`. Taken .com: tilt, tiltmeter, tiltproof, tiltwise, tiltbreak, sobrr, kalmo, pausr, steadyhand, owlhour, lastswap, nightswap. X handles not checked.
-2. **User: rotate the Helius key** (printed in tool output on 6 Dec). Paste into `.env.local`, never in chat.
-3. User has an Android phone and knows React Native (confirmed 8 Dec).
-4. GitHub repo created 8 Dec: https://github.com/zaxcoraider/owlbrake (PRIVATE; must be public by submission; memory.md + research/ are in it, so review before going public). Vercel deploy live since Phase 1.
+**NEXT: cable test** (user replies "cable" with phone plugged in, USB debugging on): install release APK, check (1) days of usage history (GO/NO-GO #2), (2) real tilt warning, (3) Phantom sign + reject, (4) motion smoothness, (5) .skr/badge if Seeker wallet. Raw pledge errors log to logcat as `[owlbrake] pledge failed:`.
+Then Phase 5 (real users) and Phase 6 (README, GitHub Release, ≤3-min video, make repo public after reviewing memory.md + research/, submit on Superteam Earn). Every post / publish / submit / real spend needs the user's OK.
+Video clips: 7 proposed earlier, user hasn't picked — not built.
 
-**Time left:** submission closes 15 Dec 23:59 UTC. Aim for 14 Dec.
+**Open items (user):** rotate Helius key (printed 6 Dec); back up keystore + password; own mainnet pledge (needs OK); second phone; CoinGecko API key form by 12 Dec 23:59 UTC.
 
-**Already set up and working:**
-- CoinGecko Analyst key in `.env.local` (500/min, 500k/month). MCP `coingecko` logged in and working (8 Dec).
-- Next.js 16 app at the repo root → becomes the backend proxy. `lib/coingecko.ts` reusable. Parked Lossmint UI + `/api/scan` to delete in Phase 0 (ask first).
+**How to run:**
+- Backend: https://owlbrake.vercel.app — redeploy `npx vercel deploy --prod` from repo root (GitHub push also auto-deploys). Tests: `npm test` (root, 10) and `cd mobile && npm test` (37).
+- Emulator: `~/Library/Android/sdk/emulator/emulator -avd Medium_Phone_API_37.0`. Fake Wallet installed on it (address HG8t54Z7…W1AkZ, has an active devnet pledge now).
+- Release APK: `cd mobile/android && ./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`; `adb install -r` (same key, keeps data). `mobile/android` is generated (not in git); config lives in app.json + plugins.
+- Deadline 15 Dec 23:59 UTC, aim 14 Dec.
 
-**Test wallets (public):**
-- `D5DZxcFQ8uH3MLxvYu14P1B4BJyAv24xZWCe1eNB5dXK` (normal trader, 100+ trades in 4 days: good sample wallet)
-- `4Wiegw3NhfFdLeftBCxMYXNAXsiNwRFpNtikixYuZyHm` (small)
-- `FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT` (bot, 129 accounts)
+**Test wallets (public):** `D5DZxcFQ8uH3MLxvYu14P1B4BJyAv24xZWCe1eNB5dXK` (busy trader, good sample), `4Wiegw3NhfFdLeftBCxMYXNAXsiNwRFpNtikixYuZyHm` (small), `FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT` (bot). Seeker wallets with .skr + SGT for testing: alice.skr, bob.skr, john.skr.
 
 ## Idea candidates considered (8 Dec 2026), Tilt chosen
 - **Top pick: "Proof of Rug"** (working name, not name-checked): verified rug-victim registry. Victim connects wallet, CoinGecko PnL + pool history prove they bought before the rug and lost money; gets a case-file PDF + non-transferable proof-of-loss badge on Solana; projects download the verified list to airdrop real humans. Works without sign-ups (rug victims can be derived from public data). Risks: looks like a recovery scam, two-sided, gaming. Rated 8.5.
