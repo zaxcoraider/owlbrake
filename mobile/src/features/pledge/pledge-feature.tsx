@@ -184,6 +184,12 @@ export function PledgeFeature() {
         `Signed. Your promise is on Solana now. Day 1 starts today.${sponsoredRef.current ? ' (Fee paid by Owlbrake.)' : ''}`,
       )
     } catch (e) {
+      console.warn(
+        '[owlbrake] pledge failed:',
+        e instanceof Error
+          ? `${e.name}: ${e.message} | cause: ${String((e as Error & { cause?: unknown }).cause)}`
+          : String(e),
+      )
       setError(friendlyWalletError(e))
       setNeedSol(/SOL/.test(friendlyWalletError(e)))
     } finally {
@@ -203,6 +209,12 @@ export function PledgeFeature() {
         kept ? 'Kept, and written on Solana. Streak +1.' : 'Closed and written on Solana. Pick a rule and go again.',
       )
     } catch (e) {
+      console.warn(
+        '[owlbrake] pledge failed:',
+        e instanceof Error
+          ? `${e.name}: ${e.message} | cause: ${String((e as Error & { cause?: unknown }).cause)}`
+          : String(e),
+      )
       setError(friendlyWalletError(e))
       setNeedSol(/SOL/.test(friendlyWalletError(e)))
     } finally {

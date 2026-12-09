@@ -47,15 +47,32 @@ export async function executeSponsoredMemo({
 
   // 3. Send it and wait for confirmation.
   const wire = getBase64EncodedWireTransaction(signed)
-  await client.rpc.sendTransaction(wire, { encoding: 'base64', preflightCommitment: 'confirmed' }).send()
+  // Right after the wallet hands control back, Android may not have restored this app's network
+  // yet (seen on the emulator: UnknownHostException for a split second). Retry briefly.
+  await withNetworkRetry(() =>
+    client.rpc.sendTransaction(wire, { encoding: 'base64', preflightCommitment: 'confirmed' }).send(),
+  )
   const signature = getSignatureFromTransaction(signed)
   const deadline = Date.now() + 40_000
   while (Date.now() < deadline) {
-    const { value } = await client.rpc.getSignatureStatuses([signature]).send()
+    const { value } = await withNetworkRetry(() => client.rpc.getSignatureStatuses([signature]).send())
     const s = value[0]
     if (s?.err) throw new Error('The network rejected the pledge transaction.')
     if (s?.confirmationStatus === 'confirmed' || s?.confirmationStatus === 'finalized') return signature
     await new Promise((r) => setTimeout(r, 1200))
   }
   throw new Error('Sent, but the network is slow to confirm. Check the explorer link in a minute.')
+}
+
+const NETWORK_ERROR = /network request failed|fetch failed|unable to resolve host|unknownhost|timed? ?out/i
+
+async function withNetworkRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i >= tries || !NETWORK_ERROR.test(String((e as Error)?.message ?? e))) throw e
+      await new Promise((r) => setTimeout(r, 700 * i))
+    }
+  }
 }
