@@ -53,10 +53,13 @@ Solo. One phase at a time: finish its "done when" before starting the next. If a
 **Done when:** your phone warns you on its own, and a pledge is visible on a Solana explorer.
 
 ## Phase 4: Design, onboarding, polish (Fri 12 Dec) — mostly done 8 Dec
-- [x] Design pass: onboarding (3 steps), Home (tilt gauge, today, pledge), Insights, Report card, Settings/Privacy. Pledge screen still uses older styling
+- [x] Design pass: onboarding (3 steps), Home (tilt gauge, today, pledge), Insights, Report card, Settings/Privacy, Pledge (restyled 9 Dec: radio cards, day dots, memo preview, history)
 - [x] Weekly report card + share image (tested: share sheet opens with the card image)
 - [x] Empty states: wallet with no trades (offers sample wallet), report card blocks need 3+ trades, revenge cost "not enough data" vs "no extra cost"
-- [ ] Error states still to walk through by hand: backend down, wallet rejects signing
+- [x] Backend down (9 Dec, emulator offline): 25s timeout, plain messages, Home shows "Last known (time)" in grey, recovers when online
+- [x] Not enough SOL: plain message before the wallet opens
+- [ ] Wallet rejects signing: test on the real phone with Phantom (Fake Wallet has no devnet SOL)
+- [x] APK 145 MB → 85 MB (arm64-v8a + x86_64 only, resource shrinking), set in app.json so prebuild keeps it
 - [x] "Data by CoinGecko API" on Home, Insights, report card, Settings; privacy text + delete everything
 - [x] Release APK works on the emulator with Fake Wallet: onboarding, wallet connect, tilt check, background task with app closed (8 Dec)
 - [ ] Release APK on a **second** real phone (waiting on cable / friend)

@@ -12,6 +12,8 @@ import { TiltGauge } from '@/features/tilt/ui/tilt-gauge'
 import { tiltMessage } from '@/features/tilt/util/tilt'
 import { OWL, tiltColor } from '@/features/ui/owl'
 
+const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
 const LABEL = { calm: 'Calm', tilt: 'Tilting', warming: 'Warming up' } as const
 
 /** One plain sentence under the gauge (design.md: "Calm. 12 min in trading apps this hour."). */
@@ -49,7 +51,7 @@ export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boole
     let alive = true
     runTiltCheck(wallet, { notify: false })
       .then((r) => alive && setLast({ ...r, at: Date.now() }))
-      .catch(() => alive && setError('Could not reach Owlbrake’s server. Pull to try again.'))
+      .catch(() => alive && setError('Could not reach Owlbrake’s server. Tap Check now to try again.'))
     return () => {
       alive = false
     }
@@ -84,8 +86,8 @@ export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boole
   return (
     <Card className="gap-4 p-5">
       <TiltGauge label={last ? LABEL[last.level] : 'tilt'} score={score} />
-      <Text style={{ color: last ? tiltColor(last.score) : OWL.fog, fontSize: 16, textAlign: 'center' }}>
-        {sentence(last)}
+      <Text style={{ color: last && !error ? tiltColor(last.score) : OWL.fog, fontSize: 16, textAlign: 'center' }}>
+        {error && last ? `Last known (${hhmm(last.at)}): ${sentence(last)}` : sentence(last)}
       </Text>
       {last && last.parts.length > 1 ? (
         <View className="gap-1">
@@ -98,9 +100,7 @@ export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boole
       ) : null}
       {error ? <Text style={{ color: OWL.ember }}>{error}</Text> : null}
       <View className="flex-row items-center justify-between">
-        <Text style={{ color: OWL.fog, fontSize: 12 }}>
-          {last ? `Checked ${new Date(last.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ' '}
-        </Text>
+        <Text style={{ color: OWL.fog, fontSize: 12 }}>{last ? `Checked ${hhmm(last.at)}` : ' '}</Text>
         <View className="flex-row gap-1">
           <Button isDisabled={busy} size="sm" variant="ghost" onPress={() => void check()}>
             {busy ? 'Checking…' : 'Check now'}

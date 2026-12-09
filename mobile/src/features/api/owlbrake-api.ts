@@ -38,9 +38,29 @@ export type TradesResponse = {
   source: string
 }
 
+const TIMEOUT_MS = 25_000
+
 export async function fetchTrades(wallet: string, days = 90): Promise<TradesResponse> {
-  const res = await fetch(`${API_URL}/api/trades?wallet=${encodeURIComponent(wallet)}&days=${days}`)
-  const body = await res.json()
-  if (!res.ok) throw new Error(body?.error ?? `Backend error ${res.status}`)
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/api/trades?wallet=${encodeURIComponent(wallet)}&days=${days}`, {
+      signal: ctrl.signal,
+    })
+  } catch (e) {
+    throw new Error(
+      ctrl.signal.aborted
+        ? 'Owlbrake server is taking too long. Try again in a minute.'
+        : "Can't reach the Owlbrake server. Check your internet and try again.",
+      { cause: e },
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+  const body = await res.json().catch(() => null) // a down server may answer with an HTML page
+  if (!res.ok || !body) {
+    throw new Error(body?.error ?? `Owlbrake server had a problem (${res.status}). Try again in a minute.`)
+  }
   return body as TradesResponse
 }

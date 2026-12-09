@@ -22,22 +22,43 @@ import {
   streak,
 } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
-import { formatError } from '@/features/wallet/util/format-error'
-
-const CALM = '#3FBF9B'
-const EMBER = '#E0604A'
-const VIOLET = '#9C8CFF'
+import { friendlyWalletError } from '@/features/wallet/util/friendly-wallet-error'
 
 const ruleOf = (id: PledgeRuleId) => PLEDGE_RULES.find((r) => r.id === id)!
+
+/** One dot per pledge day: filled = kept, ember = the day it broke, hollow = still to come. */
+function DayDots({ total, done, brokeOn }: { total: number; done: number; brokeOn: number | null }) {
+  return (
+    <View className="flex-row gap-2" accessibilityLabel={`Day ${done} of ${total}`}>
+      {Array.from({ length: total }, (_, i) => {
+        const day = i + 1
+        const broken = brokeOn !== null && day === brokeOn
+        const filled = !broken && day <= done && (brokeOn === null || day < brokeOn)
+        return (
+          <View
+            key={day}
+            style={{
+              backgroundColor: broken ? OWL.ember : filled ? OWL.calm : 'transparent',
+              borderColor: broken ? OWL.ember : filled ? OWL.calm : OWL.line,
+              borderRadius: 999,
+              borderWidth: 2,
+              flex: 1,
+              height: 10,
+            }}
+          />
+        )
+      })}
+    </View>
+  )
+}
 
 function ExplorerLink({ signature, cluster, label }: { signature: string; cluster: string; label: string }) {
   return (
     <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(explorerUrl(signature, cluster))}>
-      <Text className="text-sm font-semibold" style={{ color: VIOLET }}>
-        {label} ↗
-      </Text>
+      <Text style={{ color: OWL.violet, fontSize: 14, fontWeight: '600' }}>{label} ↗</Text>
     </Pressable>
   )
 }
@@ -87,7 +108,7 @@ export function PledgeFeature() {
       owlStore.savePledge(p)
       setPledges(owlStore.getPledges())
     } catch (e) {
-      setError(formatError(e))
+      setError(friendlyWalletError(e))
     } finally {
       setSending(false)
     }
@@ -102,7 +123,7 @@ export function PledgeFeature() {
       owlStore.savePledge({ ...open, result: { at: now(), kept, signature } })
       setPledges(owlStore.getPledges())
     } catch (e) {
-      setError(formatError(e))
+      setError(friendlyWalletError(e))
     } finally {
       setSending(false)
     }
@@ -111,11 +132,12 @@ export function PledgeFeature() {
   if (!account) {
     return (
       <ShellUiPage centered>
-        <View className="gap-2">
-          <Text className="text-3xl font-bold text-foreground">Make a promise you can&apos;t fudge</Text>
-          <Text className="leading-relaxed text-foreground/70">
+        <View className="gap-3">
+          <Label color={OWL.violet}>Pledge</Label>
+          <Heading>Make a promise you can&apos;t fudge</Heading>
+          <Text style={{ color: OWL.fog, fontSize: 15, lineHeight: 22 }}>
             Pick one rule for 7 days and sign it with your wallet. It&apos;s written on Solana, and Owlbrake checks it
-            against your real trades.
+            against your real trades. No one can edit it later, not even you.
           </Text>
         </View>
         <WalletUiConnectButton connect={connect} size="lg">
@@ -127,31 +149,49 @@ export function PledgeFeature() {
 
   const c = check.data
   const isMainnet = cluster.id === 'solana:mainnet'
+  const kept = streak(mine)
+  const statusColor = c?.status === 'broken' ? OWL.ember : OWL.calm
+  const brokeOn =
+    open && c?.status === 'broken'
+      ? Math.min(open.days, Math.max(1, Math.ceil((Date.parse(c.breaks[0]) - open.start) / 86_400_000)))
+      : null
 
   return (
     <ShellUiPage>
-      <View className="flex-row items-center justify-between">
-        <Text className="text-xs uppercase tracking-wide text-foreground/50">Kept in a row</Text>
-        <Text className="text-xl font-bold" style={{ color: CALM }}>
-          {streak(mine)} 🔥
+      <View className="gap-1 pt-2">
+        <Heading>{open ? 'Your promise' : 'Pick one rule'}</Heading>
+        <Text style={{ color: OWL.fog }}>
+          {open
+            ? 'Signed on Solana. Checked against your real trades.'
+            : 'For 7 days. Signed on Solana, checked by your trades.'}
         </Text>
       </View>
 
+      <Card className="flex-row items-center justify-between p-5">
+        <View className="gap-1">
+          <Label>Pledges kept in a row</Label>
+          <Text style={{ color: OWL.fog, fontSize: 13 }}>
+            {kept ? 'Keep it going.' : 'Your first one starts the streak.'}
+          </Text>
+        </View>
+        <Num style={{ color: kept ? OWL.calm : OWL.fog, fontSize: 34, fontWeight: '700' }}>{kept}</Num>
+      </Card>
+
       {open ? (
-        <Card
-          className="gap-3 p-5"
-          style={{ borderLeftColor: c?.status === 'broken' ? EMBER : CALM, borderLeftWidth: 4 }}
-        >
-          <Text className="text-xs uppercase tracking-wide text-foreground/50">Your pledge</Text>
-          <Text className="text-2xl font-bold text-foreground">{ruleOf(open.rule).title}</Text>
-          <Text className="text-sm text-foreground/70">{ruleOf(open.rule).detail}</Text>
+        <Card className="gap-4 p-5" style={{ borderLeftColor: c ? statusColor : OWL.violet, borderLeftWidth: 4 }}>
+          <View className="gap-1">
+            <Label color={OWL.violet}>Active pledge</Label>
+            <Heading size={22}>{ruleOf(open.rule).title}</Heading>
+            <Text style={{ color: OWL.fog, fontSize: 14 }}>{ruleOf(open.rule).detail}</Text>
+          </View>
           {check.isLoading ? (
-            <Text className="text-foreground/60">Checking your trades…</Text>
+            <Text style={{ color: OWL.fog }}>Checking your trades…</Text>
           ) : check.error ? (
-            <Text className="text-danger">{check.error.message}</Text>
+            <Text style={{ color: OWL.ember }}>{check.error.message}</Text>
           ) : c ? (
-            <View className="gap-1">
-              <Text className="text-lg font-semibold" style={{ color: c.status === 'broken' ? EMBER : CALM }}>
+            <View className="gap-3">
+              <DayDots brokeOn={brokeOn} done={c.status === 'kept' ? open.days : c.dayNumber} total={open.days} />
+              <Text style={{ color: statusColor, fontSize: 17, fontWeight: '600' }}>
                 {c.status === 'broken'
                   ? `Broken on ${new Date(c.breaks[0]).toLocaleString()}`
                   : c.status === 'kept'
@@ -159,11 +199,9 @@ export function PledgeFeature() {
                     : `Day ${c.dayNumber} of ${open.days}: kept so far`}
               </Text>
               {c.breaks.length > 1 ? (
-                <Text className="text-sm text-foreground/60">{c.breaks.length} trades broke the rule.</Text>
+                <Text style={{ color: OWL.fog, fontSize: 14 }}>{c.breaks.length} trades broke the rule.</Text>
               ) : null}
-              <Text className="text-xs text-foreground/50">
-                Ends {new Date(pledgeEnd(open)).toLocaleString()} · checked against your trades (Data by CoinGecko API)
-              </Text>
+              <Text style={{ color: OWL.fog, fontSize: 12 }}>Ends {new Date(pledgeEnd(open)).toLocaleString()}</Text>
             </View>
           ) : null}
           <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
@@ -172,33 +210,67 @@ export function PledgeFeature() {
               {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" onPress={() => void check.refetch()}>
-            Re-check
+          <Button isDisabled={check.isFetching} size="sm" variant="ghost" onPress={() => void check.refetch()}>
+            {check.isFetching ? 'Checking…' : 'Re-check now'}
           </Button>
         </Card>
       ) : (
-        <Card className="gap-4 p-5">
-          <Text className="text-xl font-bold text-foreground">Pick one rule for 7 days</Text>
-          {PLEDGE_RULES.map((r) => (
-            <Pressable
-              accessibilityRole="radio"
-              accessibilityState={{ selected: rule === r.id }}
-              key={r.id}
-              onPress={() => setRule(r.id)}
+        <View className="gap-3">
+          {PLEDGE_RULES.map((r) => {
+            const on = rule === r.id
+            return (
+              <Pressable
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                key={r.id}
+                onPress={() => setRule(r.id)}
+                style={{
+                  backgroundColor: on ? 'rgba(156,140,255,0.08)' : OWL.card,
+                  borderColor: on ? OWL.violet : OWL.line,
+                  borderRadius: 16,
+                  borderWidth: on ? 2 : 1,
+                  flexDirection: 'row',
+                  gap: 14,
+                  padding: 16,
+                }}
+              >
+                <View
+                  style={{
+                    alignItems: 'center',
+                    borderColor: on ? OWL.violet : OWL.fog,
+                    borderRadius: 999,
+                    borderWidth: 2,
+                    height: 22,
+                    justifyContent: 'center',
+                    marginTop: 2,
+                    width: 22,
+                  }}
+                >
+                  {on ? (
+                    <View style={{ backgroundColor: OWL.violet, borderRadius: 999, height: 10, width: 10 }} />
+                  ) : null}
+                </View>
+                <View className="flex-1 gap-1">
+                  <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>{r.title}</Text>
+                  <Text style={{ color: OWL.fog, fontSize: 14, lineHeight: 20 }}>{r.detail}</Text>
+                </View>
+              </Pressable>
+            )
+          })}
+
+          <Card className="gap-2 p-4">
+            <Label>Written on Solana exactly as</Label>
+            <Text
               style={{
-                borderColor: rule === r.id ? CALM : 'rgba(156,163,175,0.35)',
-                borderRadius: 14,
-                borderWidth: rule === r.id ? 2 : 1,
-                padding: 14,
+                backgroundColor: OWL.bg,
+                borderRadius: 10,
+                color: OWL.text,
+                fontFamily: 'monospace',
+                fontSize: 12,
+                lineHeight: 18,
+                padding: 12,
               }}
             >
-              <Text className="font-semibold text-foreground">{r.title}</Text>
-              <Text className="text-sm text-foreground/70">{r.detail}</Text>
-            </Pressable>
-          ))}
-          <View className="gap-1">
-            <Text className="text-xs uppercase tracking-wide text-foreground/50">Written on Solana as</Text>
-            <Text className="font-mono text-xs text-foreground/80">
               {pledgeMemo({
                 days: PLEDGE_DAYS,
                 rule,
@@ -206,35 +278,55 @@ export function PledgeFeature() {
                 tzOffsetMin: -new Date(previewAt).getTimezoneOffset(),
               })}
             </Text>
-          </View>
-          <Text className="text-xs text-foreground/60">
-            {isMainnet
-              ? 'Solana mainnet. Network fee about 0.000005 SOL. Owlbrake never moves your funds.'
-              : `Network: ${cluster.label} (test network, free). Switch to Mainnet in Settings for a real pledge.`}
-          </Text>
-          <Button isDisabled={sending} onPress={() => void signPledge()}>
+            <Text style={{ color: isMainnet ? OWL.fog : OWL.amber, fontSize: 12, lineHeight: 18 }}>
+              {isMainnet
+                ? 'Solana mainnet. Network fee about 0.000005 SOL. Owlbrake never moves your funds.'
+                : `Network: ${cluster.label} (test network, free). Switch to Mainnet in Settings for a real pledge.`}
+            </Text>
+          </Card>
+
+          <Button isDisabled={sending} size="lg" onPress={() => void signPledge()}>
             {sending ? 'Waiting for wallet…' : 'Sign pledge with wallet'}
           </Button>
-        </Card>
+        </View>
       )}
 
-      {error ? <Text className="text-danger">{error}</Text> : null}
+      {error ? (
+        <Card className="p-4" style={{ borderLeftColor: OWL.ember, borderLeftWidth: 4 }}>
+          <Text style={{ color: OWL.text, fontSize: 14, lineHeight: 20 }}>{error}</Text>
+        </Card>
+      ) : null}
 
-      {mine.filter((p) => p.result).length ? (
+      {mine.some((p) => p.result) ? (
         <View className="gap-2">
-          <Text className="text-xs uppercase tracking-wide text-foreground/50">History</Text>
+          <Label>History</Label>
           {mine
             .filter((p) => p.result)
             .map((p) => (
-              <View className="flex-row items-center justify-between" key={p.signature}>
-                <Text className="text-sm text-foreground">
-                  {p.result!.kept ? '✅' : '❌'} {ruleOf(p.rule).title}
-                </Text>
-                <ExplorerLink cluster={p.cluster} label="result" signature={p.result!.signature} />
-              </View>
+              <Card className="flex-row items-center justify-between p-4" key={p.signature}>
+                <View className="flex-1 flex-row items-center gap-3">
+                  <View
+                    style={{
+                      backgroundColor: p.result!.kept ? OWL.calm : OWL.ember,
+                      borderRadius: 999,
+                      height: 10,
+                      width: 10,
+                    }}
+                  />
+                  <View className="flex-1">
+                    <Text style={{ color: OWL.text, fontSize: 15 }}>{ruleOf(p.rule).title}</Text>
+                    <Text style={{ color: OWL.fog, fontSize: 12 }}>
+                      {p.result!.kept ? 'Kept' : 'Broken'} · {new Date(p.start).toLocaleDateString()}
+                    </Text>
+                  </View>
+                </View>
+                <ExplorerLink cluster={p.cluster} label="Proof" signature={p.result!.signature} />
+              </Card>
             ))}
         </View>
       ) : null}
+
+      <CoinGeckoCredit extra="trades checked onchain" />
     </ShellUiPage>
   )
 }
