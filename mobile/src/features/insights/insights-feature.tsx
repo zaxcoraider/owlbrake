@@ -4,13 +4,15 @@ import { Card } from 'heroui-native/card'
 import { Input } from 'heroui-native/input'
 import { Link } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, AppState, Text, View } from 'react-native'
+import { AppState, Text, View } from 'react-native'
 
 import UsageStats from '../../../modules/usage-stats'
 import { SAMPLE_WALLET, useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { useInsights } from '@/features/insights/data-access/use-insights'
 import { InsightCard } from '@/features/insights/ui/insight-card'
 import { money } from '@/features/insights/util/insights'
+import { Rise } from '@/features/ui/motion'
+import { OwlMark } from '@/features/ui/owl-mark'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
@@ -90,10 +92,10 @@ export function InsightsFeature() {
       </View>
 
       {q.isLoading ? (
-        <View className="items-center gap-3 py-10">
-          <ActivityIndicator />
+        <Rise className="items-center gap-4 py-12">
+          <OwlMark size={72} />
           <Text className="text-foreground/60">Reading up to 90 days of trades…</Text>
-        </View>
+        </Rise>
       ) : q.error ? (
         <Card className="gap-3 p-5">
           <Text className="text-danger">{q.error.message}</Text>
@@ -101,21 +103,23 @@ export function InsightsFeature() {
         </Card>
       ) : data ? (
         <>
-          <Card className="gap-1 p-5">
-            <Text className="text-xs uppercase tracking-wide text-foreground/50">
-              Profit/loss on closed trades · {data.windowLabel}
-            </Text>
-            <Text
-              className="text-3xl font-bold"
-              style={{ color: data.trades.summary.realisedPnlUsd < 0 ? '#E0604A' : '#3FBF9B' }}
-            >
-              {money(data.trades.summary.realisedPnlUsd)}
-            </Text>
-            <Text className="text-xs text-foreground/60">
-              {data.trades.summary.trades} trades · {data.pricedSells} sells with known cost ·{' '}
-              {data.trades.summary.wins} wins / {data.trades.summary.losses} losses
-            </Text>
-          </Card>
+          <Rise>
+            <Card className="gap-1 p-5">
+              <Text className="text-xs uppercase tracking-wide text-foreground/50">
+                Profit/loss on closed trades · {data.windowLabel}
+              </Text>
+              <Text
+                className="text-3xl font-bold"
+                style={{ color: data.trades.summary.realisedPnlUsd < 0 ? '#E0604A' : '#3FBF9B' }}
+              >
+                {money(data.trades.summary.realisedPnlUsd)}
+              </Text>
+              <Text className="text-xs text-foreground/60">
+                {data.trades.summary.trades} trades · {data.pricedSells} sells with known cost ·{' '}
+                {data.trades.summary.wins} wins / {data.trades.summary.losses} losses
+              </Text>
+            </Card>
+          </Rise>
 
           {!data.hasPhoneAccess ? (
             <Card className="gap-3 p-5">
@@ -152,10 +156,18 @@ export function InsightsFeature() {
               trades on each side.
             </Text>
           ) : null}
-          {proven.map((i) => (
-            <InsightCard insight={i} key={i.id} />
+          {proven.map((i, n) => (
+            <Rise index={n + 1} key={i.id}>
+              <InsightCard insight={i} />
+            </Rise>
           ))}
-          {data.trades.summary.trades === 0 ? null : waiting.map((i) => <InsightCard insight={i} key={i.id} />)}
+          {data.trades.summary.trades === 0
+            ? null
+            : waiting.map((i, n) => (
+                <Rise index={proven.length + n + 1} key={i.id}>
+                  <InsightCard insight={i} />
+                </Rise>
+              ))}
 
           <Text className="pb-4 text-center text-xs text-foreground/50">
             {data.trades.source} · Phone data stays on this phone

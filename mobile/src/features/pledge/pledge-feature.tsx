@@ -4,6 +4,8 @@ import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { useState } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
+import Animated, { FadeIn, ReduceMotion, ZoomIn } from 'react-native-reanimated'
+import Svg, { Path } from 'react-native-svg'
 
 import { fetchTrades } from '@/features/api/owlbrake-api'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -22,6 +24,7 @@ import {
   streak,
 } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { PressScale, Rise } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
@@ -38,7 +41,10 @@ function DayDots({ total, done, brokeOn }: { total: number; done: number; brokeO
         const broken = brokeOn !== null && day === brokeOn
         const filled = !broken && day <= done && (brokeOn === null || day < brokeOn)
         return (
-          <View
+          <Animated.View
+            entering={FadeIn.duration(260)
+              .delay(120 + i * 70)
+              .reduceMotion(ReduceMotion.System)}
             key={day}
             style={{
               backgroundColor: broken ? OWL.ember : filled ? OWL.calm : 'transparent',
@@ -52,6 +58,48 @@ function DayDots({ total, done, brokeOn }: { total: number; done: number; brokeO
         )
       })}
     </View>
+  )
+}
+
+/** Shown once right after signing: a check pops in with a soft spring. */
+function SignedBurst({ text }: { text: string }) {
+  return (
+    <Animated.View
+      entering={ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)}
+      style={{
+        alignItems: 'center',
+        backgroundColor: 'rgba(63,191,155,0.10)',
+        borderColor: 'rgba(63,191,155,0.35)',
+        borderRadius: 16,
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: 12,
+        padding: 14,
+      }}
+    >
+      <View
+        style={{
+          alignItems: 'center',
+          backgroundColor: OWL.calm,
+          borderRadius: 999,
+          height: 32,
+          justifyContent: 'center',
+          width: 32,
+        }}
+      >
+        <Svg height={18} viewBox="0 0 24 24" width={18}>
+          <Path
+            d="M5 12.5 L10 17 L19 7.5"
+            fill="none"
+            stroke={OWL.bg}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={3}
+          />
+        </Svg>
+      </View>
+      <Text style={{ color: OWL.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{text}</Text>
+    </Animated.View>
   )
 }
 
@@ -71,6 +119,7 @@ export function PledgeFeature() {
   const [rule, setRule] = useState<PledgeRuleId>('no-night')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [justSigned, setJustSigned] = useState<string | null>(null)
   const [previewAt] = useState(now) // start time shown in the memo preview
 
   const mine = account ? pledges.filter((p) => p.wallet === account.address).sort((a, b) => b.start - a.start) : []
@@ -100,6 +149,7 @@ export function PledgeFeature() {
     if (!account) return
     setSending(true)
     setError(null)
+    setJustSigned(null)
     try {
       const start = now()
       const base = { days: PLEDGE_DAYS, rule, start, tzOffsetMin: -new Date(start).getTimezoneOffset() }
@@ -107,6 +157,7 @@ export function PledgeFeature() {
       const p: Pledge = { ...base, cluster: cluster.id, signature, wallet: account.address }
       owlStore.savePledge(p)
       setPledges(owlStore.getPledges())
+      setJustSigned('Signed. Your promise is on Solana now. Day 1 starts today.')
     } catch (e) {
       setError(friendlyWalletError(e))
     } finally {
@@ -122,6 +173,9 @@ export function PledgeFeature() {
       const signature = await send(resultMemo(open, kept))
       owlStore.savePledge({ ...open, result: { at: now(), kept, signature } })
       setPledges(owlStore.getPledges())
+      setJustSigned(
+        kept ? 'Kept, and written on Solana. Streak +1.' : 'Closed and written on Solana. Pick a rule and go again.',
+      )
     } catch (e) {
       setError(friendlyWalletError(e))
     } finally {
@@ -158,68 +212,74 @@ export function PledgeFeature() {
 
   return (
     <ShellUiPage>
-      <View className="gap-1 pt-2">
+      <Rise className="gap-1 pt-2">
         <Heading>{open ? 'Your promise' : 'Pick one rule'}</Heading>
         <Text style={{ color: OWL.fog }}>
           {open
             ? 'Signed on Solana. Checked against your real trades.'
             : 'For 7 days. Signed on Solana, checked by your trades.'}
         </Text>
-      </View>
+      </Rise>
 
-      <Card className="flex-row items-center justify-between p-5">
-        <View className="gap-1">
-          <Label>Pledges kept in a row</Label>
-          <Text style={{ color: OWL.fog, fontSize: 13 }}>
-            {kept ? 'Keep it going.' : 'Your first one starts the streak.'}
-          </Text>
-        </View>
-        <Num style={{ color: kept ? OWL.calm : OWL.fog, fontSize: 34, fontWeight: '700' }}>{kept}</Num>
-      </Card>
+      {justSigned ? <SignedBurst text={justSigned} /> : null}
+
+      <Rise index={1}>
+        <Card className="flex-row items-center justify-between p-5">
+          <View className="gap-1">
+            <Label>Pledges kept in a row</Label>
+            <Text style={{ color: OWL.fog, fontSize: 13 }}>
+              {kept ? 'Keep it going.' : 'Your first one starts the streak.'}
+            </Text>
+          </View>
+          <Num style={{ color: kept ? OWL.calm : OWL.fog, fontSize: 34, fontWeight: '700' }}>{kept}</Num>
+        </Card>
+      </Rise>
 
       {open ? (
-        <Card className="gap-4 p-5" style={{ borderLeftColor: c ? statusColor : OWL.violet, borderLeftWidth: 4 }}>
-          <View className="gap-1">
-            <Label color={OWL.violet}>Active pledge</Label>
-            <Heading size={22}>{ruleOf(open.rule).title}</Heading>
-            <Text style={{ color: OWL.fog, fontSize: 14 }}>{ruleOf(open.rule).detail}</Text>
-          </View>
-          {check.isLoading ? (
-            <Text style={{ color: OWL.fog }}>Checking your trades…</Text>
-          ) : check.error ? (
-            <Text style={{ color: OWL.ember }}>{check.error.message}</Text>
-          ) : c ? (
-            <View className="gap-3">
-              <DayDots brokeOn={brokeOn} done={c.status === 'kept' ? open.days : c.dayNumber} total={open.days} />
-              <Text style={{ color: statusColor, fontSize: 17, fontWeight: '600' }}>
-                {c.status === 'broken'
-                  ? `Broken on ${new Date(c.breaks[0]).toLocaleString()}`
-                  : c.status === 'kept'
-                    ? 'Kept for all 7 days!'
-                    : `Day ${c.dayNumber} of ${open.days}: kept so far`}
-              </Text>
-              {c.breaks.length > 1 ? (
-                <Text style={{ color: OWL.fog, fontSize: 14 }}>{c.breaks.length} trades broke the rule.</Text>
-              ) : null}
-              <Text style={{ color: OWL.fog, fontSize: 12 }}>Ends {new Date(pledgeEnd(open)).toLocaleString()}</Text>
+        <Rise index={2}>
+          <Card className="gap-4 p-5" style={{ borderLeftColor: c ? statusColor : OWL.violet, borderLeftWidth: 4 }}>
+            <View className="gap-1">
+              <Label color={OWL.violet}>Active pledge</Label>
+              <Heading size={22}>{ruleOf(open.rule).title}</Heading>
+              <Text style={{ color: OWL.fog, fontSize: 14 }}>{ruleOf(open.rule).detail}</Text>
             </View>
-          ) : null}
-          <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
-          {c && c.status !== 'active' ? (
-            <Button isDisabled={sending} onPress={() => void signResult(c.status === 'kept')}>
-              {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
+            {check.isLoading ? (
+              <Text style={{ color: OWL.fog }}>Checking your trades…</Text>
+            ) : check.error ? (
+              <Text style={{ color: OWL.ember }}>{check.error.message}</Text>
+            ) : c ? (
+              <View className="gap-3">
+                <DayDots brokeOn={brokeOn} done={c.status === 'kept' ? open.days : c.dayNumber} total={open.days} />
+                <Text style={{ color: statusColor, fontSize: 17, fontWeight: '600' }}>
+                  {c.status === 'broken'
+                    ? `Broken on ${new Date(c.breaks[0]).toLocaleString()}`
+                    : c.status === 'kept'
+                      ? 'Kept for all 7 days!'
+                      : `Day ${c.dayNumber} of ${open.days}: kept so far`}
+                </Text>
+                {c.breaks.length > 1 ? (
+                  <Text style={{ color: OWL.fog, fontSize: 14 }}>{c.breaks.length} trades broke the rule.</Text>
+                ) : null}
+                <Text style={{ color: OWL.fog, fontSize: 12 }}>Ends {new Date(pledgeEnd(open)).toLocaleString()}</Text>
+              </View>
+            ) : null}
+            <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
+            {c && c.status !== 'active' ? (
+              <Button isDisabled={sending} onPress={() => void signResult(c.status === 'kept')}>
+                {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
+              </Button>
+            ) : null}
+            <Button isDisabled={check.isFetching} size="sm" variant="ghost" onPress={() => void check.refetch()}>
+              {check.isFetching ? 'Checking…' : 'Re-check now'}
             </Button>
-          ) : null}
-          <Button isDisabled={check.isFetching} size="sm" variant="ghost" onPress={() => void check.refetch()}>
-            {check.isFetching ? 'Checking…' : 'Re-check now'}
-          </Button>
-        </Card>
+          </Card>
+        </Rise>
       ) : (
-        <View className="gap-3">
+        <Rise className="gap-3" index={2}>
           {PLEDGE_RULES.map((r) => {
             const on = rule === r.id
             return (
-              <Pressable
+              <PressScale
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
                 key={r.id}
@@ -247,14 +307,17 @@ export function PledgeFeature() {
                   }}
                 >
                   {on ? (
-                    <View style={{ backgroundColor: OWL.violet, borderRadius: 999, height: 10, width: 10 }} />
+                    <Animated.View
+                      entering={ZoomIn.springify().damping(12).reduceMotion(ReduceMotion.System)}
+                      style={{ backgroundColor: OWL.violet, borderRadius: 999, height: 10, width: 10 }}
+                    />
                   ) : null}
                 </View>
                 <View className="flex-1 gap-1">
                   <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>{r.title}</Text>
                   <Text style={{ color: OWL.fog, fontSize: 14, lineHeight: 20 }}>{r.detail}</Text>
                 </View>
-              </Pressable>
+              </PressScale>
             )
           })}
 
@@ -288,13 +351,15 @@ export function PledgeFeature() {
           <Button isDisabled={sending} size="lg" onPress={() => void signPledge()}>
             {sending ? 'Waiting for wallet…' : 'Sign pledge with wallet'}
           </Button>
-        </View>
+        </Rise>
       )}
 
       {error ? (
-        <Card className="p-4" style={{ borderLeftColor: OWL.ember, borderLeftWidth: 4 }}>
-          <Text style={{ color: OWL.text, fontSize: 14, lineHeight: 20 }}>{error}</Text>
-        </Card>
+        <Rise>
+          <Card className="p-4" style={{ borderLeftColor: OWL.ember, borderLeftWidth: 4 }}>
+            <Text style={{ color: OWL.text, fontSize: 14, lineHeight: 20 }}>{error}</Text>
+          </Card>
+        </Rise>
       ) : null}
 
       {mine.some((p) => p.result) ? (

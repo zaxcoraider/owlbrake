@@ -3,11 +3,14 @@ import { Button } from 'heroui-native/button'
 import { Switch } from 'heroui-native/switch'
 import { useEffect, useState } from 'react'
 import { AppState, ScrollView, Text, View } from 'react-native'
+import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import UsageStats from '../../../modules/usage-stats'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
+import { EASE_OUT, Rise } from '@/features/ui/motion'
 import { FONT, Heading, OWL } from '@/features/ui/owl'
+import { OwlMark } from '@/features/ui/owl-mark'
 import { TRACKED_APPS } from '@/features/usage/data-access/apps'
 import { formatError } from '@/features/wallet/util/format-error'
 
@@ -15,8 +18,9 @@ function Dots({ step }: { step: number }) {
   return (
     <View className="flex-row gap-2">
       {[0, 1, 2].map((i) => (
-        <View
+        <Animated.View
           key={i}
+          layout={LinearTransition.duration(320).easing(EASE_OUT).reduceMotion(ReduceMotion.System)}
           style={{
             backgroundColor: i <= step ? OWL.calm : OWL.line,
             borderRadius: 3,
@@ -188,12 +192,22 @@ export function OnboardingFeature() {
     <SafeAreaView style={{ backgroundColor: OWL.bg, flex: 1 }}>
       <ScrollView contentContainerStyle={{ gap: 28, padding: 24, paddingTop: 32 }}>
         <View className="flex-row items-center justify-between">
-          <Text style={{ color: OWL.text, fontFamily: FONT.heading, fontSize: 20 }}>Owlbrake</Text>
+          <View className="flex-row items-center gap-3">
+            <OwlMark blink={false} size={30} />
+            <Text style={{ color: OWL.text, fontFamily: FONT.heading, fontSize: 20 }}>Owlbrake</Text>
+          </View>
           <Dots step={step} />
         </View>
-        {step === 0 ? <StepWallet next={() => setStep(1)} /> : null}
-        {step === 1 ? <StepUsage next={() => setStep(2)} /> : null}
-        {step === 2 ? <StepApps done={() => owlStore.setOnboarded(true)} /> : null}
+        {step === 0 ? (
+          <Rise className="items-center py-2">
+            <OwlMark size={120} />
+          </Rise>
+        ) : null}
+        <Rise index={1} key={step}>
+          {step === 0 ? <StepWallet next={() => setStep(1)} /> : null}
+          {step === 1 ? <StepUsage next={() => setStep(2)} /> : null}
+          {step === 2 ? <StepApps done={() => owlStore.setOnboarded(true)} /> : null}
+        </Rise>
       </ScrollView>
     </SafeAreaView>
   )

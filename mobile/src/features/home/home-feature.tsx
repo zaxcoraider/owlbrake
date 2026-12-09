@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import UsageStats from '../../../modules/usage-stats'
 import { fetchTrades } from '@/features/api/owlbrake-api'
@@ -10,6 +10,7 @@ import { useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { TiltCard } from '@/features/tilt/ui/tilt-card'
+import { PressScale, Rise } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
@@ -67,7 +68,7 @@ function PledgeSummary({ wallet }: { wallet: string }) {
   })
   return (
     <Link asChild href="/pledge">
-      <Pressable accessibilityRole="button">
+      <PressScale accessibilityRole="button">
         <Card className="gap-2 p-5" style={{ borderLeftColor: OWL.violet, borderLeftWidth: 4 }}>
           <Label color={OWL.violet}>Your pledge</Label>
           {open ? (
@@ -89,7 +90,7 @@ function PledgeSummary({ wallet }: { wallet: string }) {
             <Text style={{ color: OWL.text }}>No pledge yet. Pick one rule for 7 days and sign it on Solana →</Text>
           )}
         </Card>
-      </Pressable>
+      </PressScale>
     </Link>
   )
 }
@@ -102,34 +103,42 @@ export function HomeFeature() {
 
   return (
     <ShellUiPage>
-      <View className="gap-1 pt-2">
+      <Rise className="gap-1 pt-2">
         <Heading>{greeting(new Date().getHours())}</Heading>
         <Text style={{ color: OWL.fog }}>
           {isSample ? 'Sample wallet (a real public trader) · ' : ''}
           {ellipsify(address, 5)}
         </Text>
-      </View>
+      </Rise>
 
-      <TiltCard canWatch={!!account && !isSample} wallet={address} />
+      <Rise index={1}>
+        <TiltCard canWatch={!!account && !isSample} wallet={address} />
+      </Rise>
 
-      <Card className="gap-3 p-5">
-        <Label>Today so far</Label>
-        {today.error ? (
-          <Text style={{ color: OWL.ember }}>Couldn&apos;t load today&apos;s trades. Try again in a minute.</Text>
-        ) : (
-          <View className="flex-row gap-3">
-            <Stat label="Trades" value={d ? String(d.trades) : '–'} />
-            <Stat
-              color={!d ? OWL.text : d.pnl < 0 ? OWL.ember : OWL.calm}
-              label="Profit/loss"
-              value={d ? money(d.pnl) : '–'}
-            />
-            <Stat label="Chat apps" value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`} />
-          </View>
-        )}
-      </Card>
+      <Rise index={2}>
+        <Card className="gap-3 p-5">
+          <Label>Today so far</Label>
+          {today.error ? (
+            <Text style={{ color: OWL.ember }}>Couldn&apos;t load today&apos;s trades. Try again in a minute.</Text>
+          ) : (
+            <View className="flex-row gap-3">
+              <Stat label="Trades" value={d ? String(d.trades) : '–'} />
+              <Stat
+                color={!d ? OWL.text : d.pnl < 0 ? OWL.ember : OWL.calm}
+                label="Profit/loss"
+                value={d ? money(d.pnl) : '–'}
+              />
+              <Stat label="Chat apps" value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`} />
+            </View>
+          )}
+        </Card>
+      </Rise>
 
-      {account ? <PledgeSummary wallet={address} /> : null}
+      {account ? (
+        <Rise index={3}>
+          <PledgeSummary wallet={address} />
+        </Rise>
+      ) : null}
 
       <CoinGeckoCredit extra="phone data stays on this phone" />
     </ShellUiPage>

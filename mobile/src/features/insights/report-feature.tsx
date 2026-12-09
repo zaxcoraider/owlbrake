@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
 import { Button } from 'heroui-native/button'
 import { type ComponentRef, useRef, useState } from 'react'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { captureRef } from 'react-native-view-shot'
 
 import UsageStats from '../../../modules/usage-stats'
@@ -12,6 +12,8 @@ import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { SAMPLE_WALLET, useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { weeklyReport, type WeeklyReport } from '@/features/insights/util/report'
 import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
+import { Rise } from '@/features/ui/motion'
+import { OwlMark } from '@/features/ui/owl-mark'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { FONT, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
@@ -160,16 +162,19 @@ export function ReportFeature() {
   return (
     <ShellUiPage>
       {q.isLoading ? (
-        <View className="items-center py-10">
-          <ActivityIndicator color={OWL.calm} />
-        </View>
+        <Rise className="items-center gap-4 py-12">
+          <OwlMark size={72} />
+          <Text style={{ color: OWL.fog }}>Building your week…</Text>
+        </Rise>
       ) : q.error ? (
         <Text style={{ color: OWL.ember }}>Couldn&apos;t load this week&apos;s trades. Try again in a minute.</Text>
       ) : q.data ? (
         <>
-          <View collapsable={false} ref={ref} style={{ backgroundColor: OWL.bg, padding: 4 }}>
-            <Card isSample={isSample} pledge={q.data.pledge} r={q.data.report} />
-          </View>
+          <Rise>
+            <View collapsable={false} ref={ref} style={{ backgroundColor: OWL.bg, padding: 4 }}>
+              <Card isSample={isSample} pledge={q.data.pledge} r={q.data.report} />
+            </View>
+          </Rise>
           <Button onPress={() => void share()}>Share image</Button>
           {shareError ? <Text style={{ color: OWL.ember }}>{shareError}</Text> : null}
           <Text style={{ color: OWL.fog, fontSize: 12, textAlign: 'center' }}>
