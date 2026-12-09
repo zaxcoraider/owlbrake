@@ -10,7 +10,7 @@ Owlbrake is an Android app for Solana memecoin traders. It connects **how you us
 
 Built for **Long Tail: a CoinGecko API Hackathon on Solana**, **Solana Mobile / Seeker track**.
 
-**[⬇ Download the APK](https://github.com/zaxcoraider/owlbrake/releases/latest/download/owlbrake.apk)** · Backend: https://owlbrake.vercel.app
+**[⬇ Download the APK](https://github.com/zaxcoraider/owlbrake/releases/latest/download/owlbrake.apk)** · Website: https://owlbrake.app
 
 | Home: live tilt score | Insights from real trades | Pledge signed on Solana | Weekly report card |
 |---|---|---|---|
@@ -118,7 +118,7 @@ cp .env.example .env.local     # optional: EXPO_PUBLIC_API_URL=http://10.0.2.2:3
 npm run android                # builds and installs a development build
 npm test                       # insights, tilt score, pledge and usage tests
 ```
-By default the app talks to the live backend at https://owlbrake.vercel.app, so the backend step is optional.
+By default the app talks to the live backend at https://owlbrake.app, so the backend step is optional.
 
 **Release APK:** `cd mobile && npx expo prebuild -p android && cd android && ./gradlew assembleRelease` → `android/app/build/outputs/apk/release/app-release.apk`. Without a release keystore, the build is signed with the debug key.
 

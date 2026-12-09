@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Owlbrake API",
-  description: "Backend for the Owlbrake Android app. Data by CoinGecko API.",
+  title: "Owlbrake: stop trading on tilt",
+  description: "Android app for Solana memecoin traders: links phone habits with real trades, warns you when you tilt. Data by CoinGecko API.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
