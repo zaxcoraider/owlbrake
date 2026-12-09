@@ -24,7 +24,7 @@ import {
   streak,
 } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { PressScale, Rise } from '@/features/ui/motion'
+import { PressScale, Rise, Sparks } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
@@ -99,6 +99,7 @@ function SignedBurst({ text }: { text: string }) {
         </Svg>
       </View>
       <Text style={{ color: OWL.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{text}</Text>
+      <Sparks colors={[OWL.calm, OWL.amber, OWL.violet, OWL.text]} />
     </Animated.View>
   )
 }
@@ -211,7 +212,7 @@ export function PledgeFeature() {
       : null
 
   return (
-    <ShellUiPage>
+    <ShellUiPage glow={OWL.violet}>
       <Rise className="gap-1 pt-2">
         <Heading>{open ? 'Your promise' : 'Pick one rule'}</Heading>
         <Text style={{ color: OWL.fog }}>

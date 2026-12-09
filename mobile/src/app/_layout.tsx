@@ -6,20 +6,37 @@ import { Fraunces_400Regular_Italic, Fraunces_600SemiBold, useFonts } from '@exp
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useStore } from '@nanostores/react'
 import * as Notifications from 'expo-notifications'
+import { DarkTheme, ThemeProvider } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
 import * as SplashScreen from 'expo-splash-screen'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { ColorValue } from 'react-native'
 import { Uniwind } from 'uniwind'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { onboardedStore } from '@/features/core/data-access/owlbrake-storage'
 import { OnboardingFeature } from '@/features/onboarding/onboarding-feature'
+import { AnimatedSplash } from '@/features/ui/animated-splash'
 import { OWL } from '@/features/ui/owl'
 
 // Owlbrake is dark-only: it gets opened at night.
 Uniwind.setTheme('dark')
 SplashScreen.preventAutoHideAsync().catch(() => undefined)
+// Instant swap: the animated splash draws the same owl in the same place, then takes over.
+SplashScreen.setOptions({ duration: 0, fade: false })
+
+// Navigation surfaces in Owlbrake colours (otherwise screens flash light grey while they slide in).
+const NAV_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: OWL.bg,
+    border: OWL.line,
+    card: OWL.bg,
+    primary: OWL.calm,
+    text: OWL.text,
+  },
+}
 
 // Show tilt warnings even while the app is open.
 Notifications.setNotificationHandler({
@@ -34,15 +51,21 @@ Notifications.setNotificationHandler({
 export default function Layout() {
   const [fontsLoaded, fontError] = useFonts({ Fraunces_400Regular_Italic, Fraunces_600SemiBold })
   const ready = fontsLoaded || !!fontError
+  const [intro, setIntro] = useState(true)
+  const endIntro = useCallback(() => setIntro(false), [])
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => undefined)
-  }, [ready])
+    // Normally the animated splash hides the native one on its first frame; this is the fallback.
+    if (ready && !intro) SplashScreen.hideAsync().catch(() => undefined)
+  }, [ready, intro])
   if (!ready) return null
 
   return (
-    <AppProviders>
-      <Root />
-    </AppProviders>
+    <ThemeProvider value={NAV_THEME}>
+      <AppProviders>
+        <Root />
+        {intro ? <AnimatedSplash onDone={endIntro} /> : null}
+      </AppProviders>
+    </ThemeProvider>
   )
 }
 
@@ -65,7 +88,9 @@ function AppTabs() {
   return (
     <Tabs
       screenOptions={{
+        animation: 'shift',
         headerShown: false,
+        transitionSpec: { animation: 'timing', config: { duration: 240 } },
         sceneStyle: { backgroundColor: OWL.bg },
         tabBarActiveTintColor: OWL.calm,
         tabBarHideOnKeyboard: true,

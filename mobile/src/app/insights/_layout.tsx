@@ -21,7 +21,7 @@ export default function InsightsLayout() {
           title: 'Insights',
         }}
       />
-      <Stack.Screen name="report" options={{ title: 'Weekly report card' }} />
+      <Stack.Screen name="report" options={{ animation: 'fade_from_bottom', title: 'Weekly report card' }} />
     </Stack>
   )
 }

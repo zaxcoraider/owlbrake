@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
+import { useCallback, useState } from 'react'
 import { Text, View } from 'react-native'
 
 import UsageStats from '../../../modules/usage-stats'
@@ -10,7 +11,7 @@ import { useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { TiltCard } from '@/features/tilt/ui/tilt-card'
-import { PressScale, Rise } from '@/features/ui/motion'
+import { PressScale, Rise, useCountUp } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
@@ -24,6 +25,12 @@ function greeting(h: number) {
 }
 
 function Stat({ label, value, color = OWL.text }: { label: string; value: string; color?: string }) {
+  // Roll the number part (e.g. "12m", "+$4.20") from 0 when it first arrives.
+  const m = /^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/.exec(value)
+  const num = m ? Number(m[2]) : 0
+  const decimals = m && m[2].includes('.') ? m[2].split('.')[1].length : 0
+  const rolled = useCountUp(Math.round(num * 10 ** decimals), 800) / 10 ** decimals
+  if (m) value = `${m[1]}${rolled.toFixed(decimals)}${m[3]}`
   return (
     <View className="flex-1 gap-1">
       <Label>{label}</Label>
@@ -98,11 +105,17 @@ function PledgeSummary({ wallet }: { wallet: string }) {
 export function HomeFeature() {
   const { account, address, isSample } = useViewWallet()
   const today = useToday(address ?? '')
+  const [tone, setTone] = useState<string>(OWL.calm)
+  const onLevel = useCallback(
+    (l: 'calm' | 'warming' | 'tilt' | null) =>
+      setTone(l === 'tilt' ? OWL.ember : l === 'warming' ? OWL.amber : OWL.calm),
+    [],
+  )
   if (!address) return null // onboarding guarantees a wallet or sample mode
   const d = today.data
 
   return (
-    <ShellUiPage>
+    <ShellUiPage glow={tone}>
       <Rise className="gap-1 pt-2">
         <Heading>{greeting(new Date().getHours())}</Heading>
         <Text style={{ color: OWL.fog }}>
@@ -112,7 +125,7 @@ export function HomeFeature() {
       </Rise>
 
       <Rise index={1}>
-        <TiltCard canWatch={!!account && !isSample} wallet={address} />
+        <TiltCard canWatch={!!account && !isSample} onLevel={onLevel} wallet={address} />
       </Rise>
 
       <Rise index={2}>

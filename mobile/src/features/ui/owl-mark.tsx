@@ -22,28 +22,53 @@ const BOX = { h: 502, w: 564, x: 230, y: 256 }
 const BAR = { w: 392, x: 316 }
 
 /** Animated owl. `blink`: blink every few seconds. `size` is the rendered height. */
-export function OwlMark({ size = 96, blink = true }: { size?: number; blink?: boolean }) {
+export function OwlMark({
+  size = 96,
+  blink = true,
+  intro = false,
+  play = true,
+}: {
+  size?: number
+  blink?: boolean
+  /** Splash style: starts fully drawn (like the static icon), blinks once, squeezes the bar. */
+  intro?: boolean
+  /** Hold still until true. */
+  play?: boolean
+}) {
   const reduce = useReducedMotion()
   const lid = useSharedValue(1) // pupil vertical scale: 1 open, ~0.1 closed
-  const bar = useSharedValue(reduce ? 1 : 0) // brake bar width 0 → 1
+  const bar = useSharedValue(reduce || intro ? 1 : 0) // brake bar width 0 → 1
 
   useEffect(() => {
-    if (reduce) return
-    bar.value = withDelay(250, withTiming(1, { duration: 650, easing: EASE_OUT }))
-    if (blink) {
-      lid.value = withDelay(
-        900,
-        withRepeat(
-          withSequence(
-            withTiming(0.1, { duration: 90 }),
-            withTiming(1, { duration: 140 }),
-            withDelay(3600, withTiming(1, { duration: 0 })),
+    if (reduce || !play) return
+    bar.set(
+      intro
+        ? // a quick "brake" squeeze right after the blink
+          withDelay(
+            900,
+            withSequence(withTiming(0.55, { duration: 170 }), withTiming(1, { duration: 360, easing: EASE_OUT })),
+          )
+        : withDelay(250, withTiming(1, { duration: 650, easing: EASE_OUT })),
+    )
+    if (intro) {
+      // one blink as it wakes up (eyes start open, matching Android's static splash icon)
+      lid.set(withDelay(700, withSequence(withTiming(0.1, { duration: 90 }), withTiming(1, { duration: 150 }))))
+    } else if (blink) {
+      lid.set(
+        withDelay(
+          900,
+          withRepeat(
+            withSequence(
+              withTiming(0.1, { duration: 90 }),
+              withTiming(1, { duration: 140 }),
+              withDelay(3600, withTiming(1, { duration: 0 })),
+            ),
+            -1,
           ),
-          -1,
         ),
       )
     }
-  }, [reduce, blink, bar, lid])
+  }, [reduce, play, blink, intro, bar, lid])
 
   const pupilProps = useAnimatedProps(() => ({ ry: 34 * lid.value }))
   const barProps = useAnimatedProps(() => {

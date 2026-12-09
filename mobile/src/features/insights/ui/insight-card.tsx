@@ -2,6 +2,7 @@ import { Card } from 'heroui-native/card'
 import { Text, View } from 'react-native'
 
 import { type Insight, money } from '@/features/insights/util/insights'
+import { GrowBar } from '@/features/ui/motion'
 
 // Colours from design.md: calm teal, amber, ember red.
 const CALM = '#3FBF9B'
@@ -27,17 +28,11 @@ function CompareBars({ insight }: { insight: Insight }) {
       </View>
       <View style={{ backgroundColor: 'rgba(156,163,175,0.2)', borderRadius: 4, flexDirection: 'row', height: 8 }}>
         <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end' }}>
-          {value < 0 ? (
-            <View
-              style={{ backgroundColor: EMBER, borderRadius: 4, height: 8, width: `${(Math.abs(value) / max) * 100}%` }}
-            />
-          ) : null}
+          {value < 0 ? <GrowBar color={EMBER} pct={(Math.abs(value) / max) * 100} /> : null}
         </View>
         <View style={{ backgroundColor: 'rgba(156,163,175,0.8)', height: 8, width: 1 }} />
         <View style={{ flex: 1, flexDirection: 'row' }}>
-          {value > 0 ? (
-            <View style={{ backgroundColor: CALM, borderRadius: 4, height: 8, width: `${(value / max) * 100}%` }} />
-          ) : null}
+          {value > 0 ? <GrowBar color={CALM} pct={(value / max) * 100} /> : null}
         </View>
       </View>
     </View>

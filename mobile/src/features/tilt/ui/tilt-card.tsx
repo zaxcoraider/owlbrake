@@ -26,7 +26,15 @@ function sentence(t: LastTilt | null): string {
 }
 
 /** Home's main panel: live tilt gauge, why, and the background-warning switch. */
-export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boolean }) {
+export function TiltCard({
+  wallet,
+  canWatch,
+  onLevel,
+}: {
+  wallet: string
+  canWatch: boolean
+  onLevel?: (level: LastTilt['level'] | null) => void
+}) {
   const [last, setLast] = useState<LastTilt | null>(() => owlStore.getLastTilt())
   const [watching, setWatching] = useState(() => owlStore.getWatchedWallet() === wallet)
   const [muted, setMuted] = useState(() => owlStore.isMuted())
@@ -82,6 +90,10 @@ export function TiltCard({ wallet, canWatch }: { wallet: string; canWatch: boole
   }
 
   const score = last?.score ?? null
+  const level = error ? null : (last?.level ?? null)
+  useEffect(() => {
+    onLevel?.(level)
+  }, [level, onLevel])
 
   return (
     <Card className="gap-4 p-5">

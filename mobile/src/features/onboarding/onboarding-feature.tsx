@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import UsageStats from '../../../modules/usage-stats'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
-import { EASE_OUT, Rise } from '@/features/ui/motion'
+import { AmbientGlow, EASE_OUT, Rise } from '@/features/ui/motion'
 import { FONT, Heading, OWL } from '@/features/ui/owl'
 import { OwlMark } from '@/features/ui/owl-mark'
 import { TRACKED_APPS } from '@/features/usage/data-access/apps'
@@ -190,6 +190,7 @@ export function OnboardingFeature() {
   const [step, setStep] = useState(0)
   return (
     <SafeAreaView style={{ backgroundColor: OWL.bg, flex: 1 }}>
+      <AmbientGlow color={OWL.calm} />
       <ScrollView contentContainerStyle={{ gap: 28, padding: 24, paddingTop: 32 }}>
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-3">
