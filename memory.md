@@ -2,7 +2,14 @@
 
 The running log of decisions, status and open questions. Newest first. Update it every work session.
 
-## ▶ START HERE NEXT SESSION (saved 9 Dec 2026, end of day)
+## ▶ START HERE NEXT SESSION (saved 9 Dec 2026, night)
+**Latest state (overrides the older block below where they differ):**
+- Repo PUBLIC: https://github.com/zaxcoraider/owlbrake · README done · Release **v0.1.1** (owlbrake.apk) · site **https://owlbrake.app** (landing page; bought on Vercel, expires Dec 2027, $15/yr renewal). App API still on owlbrake.vercel.app; wallet identity uri = owlbrake.app (fixed Solflare "scam site").
+- Real-phone test (user's Android + Solflare) passed: connect, usage access, insights, warning, sponsored devnet pledge.
+- **NEXT (user said "next session"):** (a) user tests reject-in-wallet + smoothness + sample load time; (b) fix list → v0.1.2: sample-wallet phone-data mixing, grey notification icon. User said they'll "test and fix in next session", so start these when they come back.
+- Then: Phase 5 real users, demo video, submit (needs OK). Days-of-usage-history check still needs adb (cable role fix or Wi-Fi debugging).
+
+## (older) START HERE (saved 9 Dec 2026, end of day)
 **Owlbrake** (Seeker track): Android app linking phone-usage habits (UsageStatsManager) with Solana memecoin trades (CoinGecko wallet trades) → insights, live tilt score + warnings, cooldown pledge signed on Solana. Plan docs: `prd.md`, `architecture.md`, `phases.md`, `design.md`, `rules.md`, `Hackathondetails.md`.
 
 **STATUS: Phases 0–4 done except real-phone checks.** Last commit `fcfbf38` (pushed to private repo https://github.com/zaxcoraider/owlbrake).
