@@ -9,7 +9,11 @@ export function friendlyWalletError(e: unknown): string {
           ? e
           : 'Unknown error occurred'
   const m = raw.toLowerCase()
-  if (/declin|reject|cancel|denied|not authori[sz]ed|authorization_failed|user refused/.test(m)) {
+  if (
+    /declin|reject|cancel|denied|not authori[sz]ed|authorization_failed|authorization request failed|user refused/.test(
+      m,
+    )
+  ) {
     return 'You cancelled in the wallet. Nothing was signed and nothing was sent.'
   }
   if (

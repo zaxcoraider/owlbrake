@@ -16,18 +16,17 @@
     "web": "expo start --web",
     "test": "node --test \"src/**/*.test.ts\""
   },
-  "displayName": "Mobile example",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
-  "usecase": "Mobile",
+  "displayName": "Owlbrake",
+  "description": "Owlbrake: links your phone habits with your Solana memecoin trades, warns you when you tilt, and lets you sign a cooldown pledge on Solana.",
   "keywords": [
+    "owlbrake",
+    "solana",
+    "solana-mobile",
+    "seeker",
+    "coingecko",
     "expo",
-    "mobile-wallet-adapter",
     "react-native",
-    "solana-kit",
-    "tailwind",
-    "uniwind",
-    "wallet",
-    "wallet-ui"
+    "mobile-wallet-adapter"
   ],
   "main": "./index.js",
   "version": "0.1.0",

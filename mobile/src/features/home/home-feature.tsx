@@ -15,6 +15,7 @@ import { PressScale, Rise, useCountUp } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
+import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
 function greeting(h: number) {
@@ -118,10 +119,11 @@ export function HomeFeature() {
     <ShellUiPage glow={tone}>
       <Rise className="gap-1 pt-2">
         <Heading>{greeting(new Date().getHours())}</Heading>
-        <Text style={{ color: OWL.fog }}>
-          {isSample ? 'Sample wallet (a real public trader) · ' : ''}
-          {ellipsify(address, 5)}
-        </Text>
+        {isSample ? (
+          <Text style={{ color: OWL.fog }}>Sample wallet (a real public trader) · {ellipsify(address, 5)}</Text>
+        ) : (
+          <WalletIdentity address={address} />
+        )}
       </Rise>
 
       <Rise index={1}>

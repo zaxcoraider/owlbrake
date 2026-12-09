@@ -12,7 +12,7 @@ import { AmbientGlow, EASE_OUT, Rise } from '@/features/ui/motion'
 import { FONT, Heading, OWL } from '@/features/ui/owl'
 import { OwlMark } from '@/features/ui/owl-mark'
 import { TRACKED_APPS } from '@/features/usage/data-access/apps'
-import { formatError } from '@/features/wallet/util/format-error'
+import { friendlyWalletError } from '@/features/wallet/util/friendly-wallet-error'
 
 function Dots({ step }: { step: number }) {
   return (
@@ -79,7 +79,7 @@ function StepWallet({ next }: { next: () => void }) {
               owlStore.setSampleMode(false)
               next()
             } catch (e) {
-              setError(formatError(e))
+              setError(friendlyWalletError(e))
             } finally {
               setBusy(false)
             }

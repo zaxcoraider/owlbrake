@@ -23,9 +23,11 @@ import {
   resultMemo,
   streak,
 } from '@/features/pledge/util/pledge'
+import { TestSolCard } from '@/features/pledge/ui/test-sol-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { PressScale, Rise, Sparks } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
+import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
 import { friendlyWalletError } from '@/features/wallet/util/friendly-wallet-error'
@@ -220,6 +222,7 @@ export function PledgeFeature() {
             ? 'Signed on Solana. Checked against your real trades.'
             : 'For 7 days. Signed on Solana, checked by your trades.'}
         </Text>
+        <WalletIdentity address={account.address} prefix="Signing as " />
       </Rise>
 
       {justSigned ? <SignedBurst text={justSigned} /> : null}
@@ -265,6 +268,7 @@ export function PledgeFeature() {
               </View>
             ) : null}
             <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
+            {c && c.status !== 'active' ? <TestSolCard address={account.address} /> : null}
             {c && c.status !== 'active' ? (
               <Button isDisabled={sending} onPress={() => void signResult(c.status === 'kept')}>
                 {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
@@ -348,6 +352,8 @@ export function PledgeFeature() {
                 : `Network: ${cluster.label} (test network, free). Switch to Mainnet in Settings for a real pledge.`}
             </Text>
           </Card>
+
+          <TestSolCard address={account.address} />
 
           <Button isDisabled={sending} size="lg" onPress={() => void signPledge()}>
             {sending ? 'Waiting for wallet…' : 'Sign pledge with wallet'}

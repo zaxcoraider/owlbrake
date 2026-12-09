@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router'
 import { Stack } from 'expo-router/stack'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -5,6 +6,8 @@ import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 
 export default function ToolsLayout() {
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
+  // Template developer screens: available in dev builds only, never in the release APK.
+  if (!__DEV__) return <Redirect href="/" />
 
   return (
     <Stack

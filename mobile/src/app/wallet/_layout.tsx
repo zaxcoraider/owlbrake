@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router'
 import { Stack } from 'expo-router/stack'
 
 import { ClusterUiSelect } from '@/features/cluster/ui/cluster-ui-select'
@@ -6,6 +7,8 @@ import { ShellUiHeaderTitle } from '@/features/shell/ui/shell-ui-page-header'
 
 export default function WalletLayout() {
   const { foregroundColor, navigationHeaderOptions, tintColor } = useTheme()
+  // Template developer screens: available in dev builds only, never in the release APK.
+  if (!__DEV__) return <Redirect href="/" />
 
   return (
     <Stack
