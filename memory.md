@@ -17,11 +17,13 @@ The running log of decisions, status and open questions. Newest first. Update it
 - **Sponsored devnet fees:** `POST /api/sponsor-pledge` (app/api/sponsor-pledge, lib/sponsor.ts) builds a memo-only tx with Owlbrake's devnet wallet `fsSUmcdqd6TD2KYn8j972nsYukzAb2NEChzAGZg3UBF` as fee payer; app (`execute-sponsored-memo.ts`) has the wallet sign, sends with network retry. Only Owlbrake memo formats, per-IP + 6/wallet/hour limits. Falls back to user-paid if sponsor unavailable. Key: `SPONSOR_SECRET_KEY` in `.env.local` + Vercel (sensitive). Funded 5 devnet SOL. Verified: 0-SOL Fake Wallet pledge tx `2rSqcjTy…` (fee paid by sponsor).
 - Public devnet RPC faucet is CLOSED (410) — that's why sponsoring exists. Test-SOL card (copy address / faucet / re-check) only shows on testnet, or devnet if sponsor fails.
 
+**Cable attempt 9 Dec (failed, retry later):** user has a USB-C to USB-C cable; Mac saw no USB device because the PHONE was powering the Mac (phone in host role). Fix next time: phone USB notification → "USB controlled by: Connected device", "File transfer", charging the connected device OFF; plug into Mac first; accept Mac's "Allow accessory" + phone's "Allow USB debugging". Fallback: Wireless debugging (pair code + IP:port, `adb pair`/`adb connect`).
+
 **NEXT: cable test** (user replies "cable" with phone plugged in, USB debugging on): install release APK, check (1) days of usage history (GO/NO-GO #2), (2) real tilt warning, (3) Phantom sign + reject, (4) motion smoothness, (5) .skr/badge if Seeker wallet. Raw pledge errors log to logcat as `[owlbrake] pledge failed:`.
 Then Phase 5 (real users) and Phase 6 (README, GitHub Release, ≤3-min video, make repo public after reviewing memory.md + research/, submit on Superteam Earn). Every post / publish / submit / real spend needs the user's OK.
 Video clips: 7 proposed earlier, user hasn't picked — not built.
 
-**Open items (user):** rotate Helius key (printed 6 Dec); back up keystore + password; own mainnet pledge (needs OK); second phone; CoinGecko API key form by 12 Dec 23:59 UTC.
+**Open items (user):** (Helius key: user chose to keep it, 9 Dec; checked not in git history) back up keystore + password; own mainnet pledge (needs OK); second phone. (CoinGecko API key form: DONE, confirmed 9 Dec.)
 
 **How to run:**
 - Backend: https://owlbrake.vercel.app — redeploy `npx vercel deploy --prod` from repo root (GitHub push also auto-deploys). Tests: `npm test` (root, 10) and `cd mobile && npm test` (37).
