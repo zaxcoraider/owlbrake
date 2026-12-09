@@ -1,7 +1,7 @@
 // Calls to the Owlbrake backend. The app never holds a CoinGecko key: the backend does.
 // EXPO_PUBLIC_API_URL is visible in the APK, so it must only ever be a public URL.
 // Default: the live backend. For a local backend on the emulator use http://10.0.2.2:3000.
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://owlbrake.app'
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://owlbrake.vercel.app'
 
 export type WalletTrade = {
   txHash: string
