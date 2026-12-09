@@ -19,6 +19,8 @@ The running log of decisions, status and open questions. Newest first. Update it
 
 **9 Dec evening:** README.md written + pushed (commit 1d2293d; screenshots in docs/screenshots from emulator). GitHub Release v0.1.0 created with owlbrake.apk (README links releases/latest/download/owlbrake.apk). Repo made PUBLIC 9 Dec with user OK; download link verified (200, full 85 MB). Scan done: no keys in git history or APK; commit emails are GitHub no-reply.
 
+**owlbrake.app (9 Dec):** user bought it on Vercel (attached to project, www too). Solflare showed "scam site detected" on connect with identity uri owlbrake.vercel.app → v0.1.1 sends identity uri https://owlbrake.app; API stays on owlbrake.vercel.app (new domain DNS was not resolving everywhere yet). Landing page at owlbrake.app (app/page.tsx). Release v0.1.1 published. Not yet confirmed whether Solflare still flags it.
+
 **Cable attempt 9 Dec (failed, retry later):** user has a USB-C to USB-C cable; Mac saw no USB device because the PHONE was powering the Mac (phone in host role). Fix next time: phone USB notification → "USB controlled by: Connected device", "File transfer", charging the connected device OFF; plug into Mac first; accept Mac's "Allow accessory" + phone's "Allow USB debugging". Fallback: Wireless debugging (pair code + IP:port, `adb pair`/`adb connect`).
 
 **NEXT: cable test** (user replies "cable" with phone plugged in, USB debugging on): install release APK, check (1) days of usage history (GO/NO-GO #2), (2) real tilt warning, (3) Phantom sign + reject, (4) motion smoothness, (5) .skr/badge if Seeker wallet. Raw pledge errors log to logcat as `[owlbrake] pledge failed:`.
