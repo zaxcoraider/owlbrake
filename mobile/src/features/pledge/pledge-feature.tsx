@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 import Animated, { FadeIn, ReduceMotion, ZoomIn } from 'react-native-reanimated'
 import Svg, { Path } from 'react-native-svg'
@@ -29,6 +29,7 @@ import { PressScale, Rise, Sparks } from '@/features/ui/motion'
 import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
 import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { executeSponsoredMemo, SponsorUnavailableError } from '@/features/wallet/util/execute-sponsored-memo'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
 import { friendlyWalletError } from '@/features/wallet/util/friendly-wallet-error'
 
@@ -123,6 +124,8 @@ export function PledgeFeature() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [justSigned, setJustSigned] = useState<string | null>(null)
+  const sponsoredRef = useRef(false)
+  const [needSol, setNeedSol] = useState(false)
   const [previewAt] = useState(now) // start time shown in the memo preview
 
   const mine = account ? pledges.filter((p) => p.wallet === account.address).sort((a, b) => b.start - a.start) : []
@@ -140,6 +143,23 @@ export function PledgeFeature() {
 
   async function send(text: string) {
     if (!account) throw new Error('Connect a wallet first.')
+    // Devnet: Owlbrake pays the fee, so a wallet with 0 SOL (like a judge's Fake Wallet) can pledge.
+    if (cluster.id === 'solana:devnet') {
+      try {
+        const signature = await executeSponsoredMemo({
+          client,
+          memo: text,
+          signTransactions: (tx) => wallet.signTransactions(tx),
+          wallet: account.address,
+        })
+        sponsoredRef.current = true
+        return signature
+      } catch (e) {
+        if (!(e instanceof SponsorUnavailableError)) throw e
+        // Sponsor offline or empty: fall through, the user pays the tiny fee themselves.
+      }
+    }
+    sponsoredRef.current = false
     return executeWalletSignAndSendTransaction({
       account,
       client,
@@ -160,9 +180,12 @@ export function PledgeFeature() {
       const p: Pledge = { ...base, cluster: cluster.id, signature, wallet: account.address }
       owlStore.savePledge(p)
       setPledges(owlStore.getPledges())
-      setJustSigned('Signed. Your promise is on Solana now. Day 1 starts today.')
+      setJustSigned(
+        `Signed. Your promise is on Solana now. Day 1 starts today.${sponsoredRef.current ? ' (Fee paid by Owlbrake.)' : ''}`,
+      )
     } catch (e) {
       setError(friendlyWalletError(e))
+      setNeedSol(/SOL/.test(friendlyWalletError(e)))
     } finally {
       setSending(false)
     }
@@ -181,6 +204,7 @@ export function PledgeFeature() {
       )
     } catch (e) {
       setError(friendlyWalletError(e))
+      setNeedSol(/SOL/.test(friendlyWalletError(e)))
     } finally {
       setSending(false)
     }
@@ -268,7 +292,9 @@ export function PledgeFeature() {
               </View>
             ) : null}
             <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
-            {c && c.status !== 'active' ? <TestSolCard address={account.address} /> : null}
+            {c && c.status !== 'active' && (cluster.id !== 'solana:devnet' || needSol) ? (
+              <TestSolCard address={account.address} />
+            ) : null}
             {c && c.status !== 'active' ? (
               <Button isDisabled={sending} onPress={() => void signResult(c.status === 'kept')}>
                 {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
@@ -349,11 +375,13 @@ export function PledgeFeature() {
             <Text style={{ color: isMainnet ? OWL.fog : OWL.amber, fontSize: 12, lineHeight: 18 }}>
               {isMainnet
                 ? 'Solana mainnet. Network fee about 0.000005 SOL. Owlbrake never moves your funds.'
-                : `Network: ${cluster.label} (test network, free). Switch to Mainnet in Settings for a real pledge.`}
+                : cluster.id === 'solana:devnet'
+                  ? 'Network: Devnet (test network). Owlbrake pays the fee: you only approve in your wallet. Switch to Mainnet in Settings for a real pledge.'
+                  : `Network: ${cluster.label} (test network, free). Switch to Mainnet in Settings for a real pledge.`}
             </Text>
           </Card>
 
-          <TestSolCard address={account.address} />
+          {cluster.id !== 'solana:devnet' || needSol ? <TestSolCard address={account.address} /> : null}
 
           <Button isDisabled={sending} size="lg" onPress={() => void signPledge()}>
             {sending ? 'Waiting for wallet…' : 'Sign pledge with wallet'}
