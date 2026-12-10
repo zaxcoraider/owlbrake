@@ -83,9 +83,7 @@ export async function fetchWitnesses(pledgeSig: string, cluster: string): Promis
   return body.witnesses as Witness[]
 }
 
-/** A Blink link: opens in any browser, the friend signs with their own wallet. */
+/** Short share link (owlbrake.app/w/...) that opens the witness Blink; the friend signs with their own wallet. */
 export function witnessLink(pledgeSig: string, cluster: string): string {
-  const c = cluster.replace('solana:', '')
-  const action = `${API_URL}/api/actions/witness?pledge=${pledgeSig}&cluster=${c}`
-  return `https://dial.to/?action=${encodeURIComponent(`solana-action:${action}`)}&cluster=${c}`
+  return `https://owlbrake.app/w/${pledgeSig}?c=${cluster.replace('solana:', '')}`
 }
