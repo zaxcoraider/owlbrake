@@ -55,7 +55,6 @@ Two parts: a **native Android app** (Expo / React Native, from the official Sola
   src/tilt/            tilt score + background task
   src/solana/          MWA helpers, pledge memo
   src/db/              SQLite
-/archive/lossmint      old idea, ignore
 ```
 The parked Lossmint UI and scan route get deleted in Phase 0 (with your OK). `lib/coingecko.ts` is kept and trimmed.
 
