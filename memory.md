@@ -134,3 +134,5 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - **Tiny-token insight** (CoinGecko liquidity now < $50k): sample wallet −$2.48 vs +$0.09 a trade.
 - **Pledge witnesses**: friend opens owlbrake.app/w/<pledgeSig>?c=devnet (own page; dial.to is PAUSED/503, don't rely on it). Page: injected wallet provider signs, else "Open in Phantom/Solflare" deep links. Solana Action also at /api/actions/witness (GET/POST, actions.json). Tx = memo `owlbrake:witness:v1:<sig16>` + 0-lamport transfer carrying reference key sha256("owlbrake-witness:"+sig); devnet fee sponsored. /api/witnesses lists them; /api/witness-send relays only witness txs. App shows witnesses on the active pledge + "Ask a friend to witness" share.
 - Verified: node test wallet witnessed via local + live; app shows "1 witness"; page renders on emulator Chrome. NOT yet tested: real Phantom/Solflare in-app browser signing (needs user's phone).
+
+- **Demo video script** (10 scenes, ElevenLabs VO, ~2:50): `demo-video-script.md` in the project root. Saved 10 Dec, NOT committed (repo is public; user records later). Update scene 5 numbers to match the screen before making the VO.
