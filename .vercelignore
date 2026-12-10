@@ -1,4 +1,13 @@
-mobile
+# The Android app is not part of the website, except its insights engine,
+# which the home page's live wallet check reuses.
+/mobile/*
+!/mobile/src
+/mobile/src/*
+!/mobile/src/features
+/mobile/src/features/*
+!/mobile/src/features/insights
+/mobile/src/features/insights/*
+!/mobile/src/features/insights/util
 archive
 research
 *.md
