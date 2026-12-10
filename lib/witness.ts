@@ -5,7 +5,9 @@ import { PublicKey } from "@solana/web3.js";
 // "I witness this pledge". It carries a reference key derived from the pledge's signature, so the
 // app can find every witness of one pledge with a single getSignaturesForAddress call.
 
-export const MEMO_PROGRAM = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+export const MEMO_PROGRAM = new PublicKey(
+  "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+);
 
 export type WitnessCluster = "devnet" | "mainnet";
 
@@ -29,28 +31,56 @@ const SIG = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 export const isSignature = (s: string) => SIG.test(s);
 
 /** The note a witness signs. Short prefix of the pledge signature, like result notes. */
-export const witnessMemo = (pledgeSig: string) => `owlbrake:witness:v1:${pledgeSig.slice(0, 16)}`;
+export const witnessMemo = (pledgeSig: string) =>
+  `owlbrake:witness:v1:${pledgeSig.slice(0, 16)}`;
 
 /** A fixed address for this pledge's witnesses. Nobody holds its key; it is only a search tag. */
 export function witnessReference(pledgeSig: string): PublicKey {
-  return new PublicKey(createHash("sha256").update(`owlbrake-witness:${pledgeSig}`).digest());
+  return new PublicKey(
+    createHash("sha256").update(`owlbrake-witness:${pledgeSig}`).digest(),
+  );
 }
 
 const RULES: Record<string, { title: string; text: string }> = {
-  "max-trades": { text: "make at most 20 trades in any one day", title: "Max 20 trades a day" },
-  "no-night": { text: "not trade between midnight and 6am", title: "No trading after midnight" },
-  "no-revenge": { text: "wait 15 minutes after a losing sell before buying again", title: "No revenge buys" },
+  "max-trades": {
+    text: "make at most 20 trades in any one day",
+    title: "Max 20 trades a day",
+  },
+  "no-night": {
+    text: "not trade between midnight and 6am",
+    title: "No trading after midnight",
+  },
+  "no-revenge": {
+    text: "wait 15 minutes after a losing sell before buying again",
+    title: "No revenge buys",
+  },
 };
 
-export type ParsedPledge = { rule: string; title: string; text: string; days: number; start: number; end: number };
+export type ParsedPledge = {
+  rule: string;
+  title: string;
+  text: string;
+  days: number;
+  start: number;
+  end: number;
+};
 
 /** Reads an Owlbrake pledge note. Null if the note is anything else. */
 export function parsePledgeMemo(memo: string): ParsedPledge | null {
-  const m = /^owlbrake:pledge:v1:(no-night|no-revenge|max-trades):(\d{1,2})d:(\d{10}):tz[+-]\d{1,4}$/.exec(memo.trim());
+  const m =
+    /^owlbrake:pledge:v1:(no-night|no-revenge|max-trades):(\d{1,2})d:(\d{10}):tz[+-]\d{1,4}$/.exec(
+      memo.trim(),
+    );
   if (!m) return null;
   const days = Number(m[2]);
   const start = Number(m[3]) * 1000;
-  return { days, end: start + days * 86_400_000, rule: m[1], start, ...RULES[m[1]] };
+  return {
+    days,
+    end: start + days * 86_400_000,
+    rule: m[1],
+    start,
+    ...RULES[m[1]],
+  };
 }
 
 export const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;

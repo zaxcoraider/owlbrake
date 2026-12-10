@@ -7,12 +7,18 @@ import { loadPledge, loadWitnesses } from "@/lib/witness-chain";
 // Who signed as a witness of this pledge (public chain data only).
 export async function GET(request: NextRequest) {
   if (rateLimited(request)) {
-    return Response.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+    return Response.json(
+      { error: "Too many requests. Try again in a minute." },
+      { status: 429 },
+    );
   }
   const pledge = request.nextUrl.searchParams.get("pledge")?.trim() ?? "";
   const cluster = parseCluster(request.nextUrl.searchParams.get("cluster"));
   if (!cluster || !isSignature(pledge)) {
-    return Response.json({ error: "Send a pledge signature and a cluster (devnet or mainnet)." }, { status: 400 });
+    return Response.json(
+      { error: "Send a pledge signature and a cluster (devnet or mainnet)." },
+      { status: 400 },
+    );
   }
   try {
     const p = await loadPledge(cluster, pledge);
@@ -20,6 +26,9 @@ export async function GET(request: NextRequest) {
     return Response.json({ cluster, pledge, witnesses });
   } catch (err) {
     console.error("witnesses failed", err instanceof Error ? err.message : err);
-    return Response.json({ error: "Couldn't read witnesses from Solana right now." }, { status: 502 });
+    return Response.json(
+      { error: "Couldn't read witnesses from Solana right now." },
+      { status: 502 },
+    );
   }
 }
