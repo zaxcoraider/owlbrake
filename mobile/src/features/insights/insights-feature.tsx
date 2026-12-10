@@ -24,8 +24,9 @@ export function InsightsFeature() {
   const [typed, setTyped] = useState('')
   const wallet = override ?? address
   const isSample = wallet === SAMPLE_WALLET
-  const q = useInsights(wallet)
-  const needsPhone = q.data ? !q.data.hasPhoneAccess : false
+  const isMine = !!account && wallet === account.address
+  const q = useInsights(wallet, isMine)
+  const needsPhone = q.data ? isMine && !q.data.hasPhoneAccess : false
   const { refetch } = q
 
   // Coming back from Android's Usage access screen: reload if access was just granted.
@@ -121,7 +122,12 @@ export function InsightsFeature() {
             </Card>
           </Rise>
 
-          {!data.hasPhoneAccess ? (
+          {!isMine ? (
+            <Text className="text-sm leading-relaxed text-foreground/60">
+              Phone-habit cards are hidden here: they only make sense for your own wallet, matched with your own
+              phone.
+            </Text>
+          ) : !data.hasPhoneAccess ? (
             <Card className="gap-3 p-5">
               <Text className="font-semibold text-foreground">Add your phone habits</Text>
               <Text className="text-sm leading-relaxed text-foreground/70">

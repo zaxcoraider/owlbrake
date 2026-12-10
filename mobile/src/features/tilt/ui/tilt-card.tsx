@@ -45,7 +45,7 @@ export function TiltCard({
     setBusy(true)
     setError(null)
     try {
-      const r = await runTiltCheck(wallet, { notify: false })
+      const r = await runTiltCheck(wallet, { notify: false, usePhone: canWatch })
       setLast({ ...r, at: Date.now() })
     } catch {
       setError('Could not reach Owlbrake’s server. Check your internet and try again.')
@@ -57,13 +57,13 @@ export function TiltCard({
   // Score once when the panel first shows (and when the wallet changes).
   useEffect(() => {
     let alive = true
-    runTiltCheck(wallet, { notify: false })
+    runTiltCheck(wallet, { notify: false, usePhone: canWatch })
       .then((r) => alive && setLast({ ...r, at: Date.now() }))
       .catch(() => alive && setError('Could not reach Owlbrake’s server. Tap Check now to try again.'))
     return () => {
       alive = false
     }
-  }, [wallet])
+  }, [wallet, canWatch])
 
   async function turnOnWarnings() {
     setError(null)

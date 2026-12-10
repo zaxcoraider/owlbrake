@@ -6,16 +6,17 @@ import { buildInsights } from '@/features/insights/util/insights'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
-export function useInsights(wallet: string | null) {
+/** usePhone: only for the user's own wallet. Mixing this phone's habits with someone else's trades is meaningless. */
+export function useInsights(wallet: string | null, usePhone: boolean) {
   return useQuery({
     enabled: !!wallet,
     queryFn: async () => {
-      const [trades, phone] = await Promise.all([fetchTrades(wallet!, 90), loadPhoneData().catch(() => null)])
+      const [trades, phone] = await Promise.all([fetchTrades(wallet!, 90), usePhone ? loadPhoneData().catch(() => null) : null])
       const windowLabel = trades.capped ? `since ${fmtDate(trades.coveredFrom)}` : `last ${trades.window.days} days`
       const result = buildInsights(trades.trades, phone, { windowLabel })
-      return { ...result, hasPhoneAccess: phone !== null, phone, trades, windowLabel }
+      return { ...result, hasPhoneAccess: phone !== null, phone, usePhone, trades, windowLabel }
     },
-    queryKey: ['owlbrake', 'insights', wallet],
+    queryKey: ['owlbrake', 'insights', wallet, usePhone],
     staleTime: 5 * 60_000,
   })
 }

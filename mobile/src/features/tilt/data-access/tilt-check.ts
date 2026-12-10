@@ -18,9 +18,12 @@ async function scrollMinutesLastHour(now: number): Promise<number | null> {
 }
 
 /** One tilt check: score the last hours, save it, notify if needed. Used by the screen and the background task. */
-export async function runTiltCheck(wallet: string, opts: { notify: boolean }): Promise<TiltResult> {
+export async function runTiltCheck(
+  wallet: string,
+  opts: { notify: boolean; usePhone?: boolean },
+): Promise<TiltResult> {
   const now = Date.now()
-  const [trades, scroll] = await Promise.all([fetchTrades(wallet, 1), scrollMinutesLastHour(now).catch(() => null)])
+  const [trades, scroll] = await Promise.all([fetchTrades(wallet, 1), opts.usePhone === false ? null : scrollMinutesLastHour(now).catch(() => null)])
   const result = tiltScore({
     hour: new Date(now).getHours(),
     now,

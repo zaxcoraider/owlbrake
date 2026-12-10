@@ -127,8 +127,11 @@ export function PledgeFeature() {
   const sponsoredRef = useRef(false)
   const [needSol, setNeedSol] = useState(false)
   const [previewAt] = useState(now) // start time shown in the memo preview
+  const [confirmEnd, setConfirmEnd] = useState(false)
 
-  const mine = account ? pledges.filter((p) => p.wallet === account.address).sort((a, b) => b.start - a.start) : []
+  // Per network: a devnet test pledge must never block a real mainnet one.
+  const mine = account
+    ? pledges.filter((p) => p.wallet === account.address && p.cluster === cluster.id).sort((a, b) => b.start - a.start) : []
   const open = mine.find((p) => !p.result) ?? null
 
   const check = useQuery({
@@ -197,16 +200,21 @@ export function PledgeFeature() {
     }
   }
 
-  async function signResult(kept: boolean) {
+  async function signResult(kept: boolean, early = false) {
     if (!open) return
     setSending(true)
     setError(null)
+    setConfirmEnd(false)
     try {
       const signature = await send(resultMemo(open, kept))
       owlStore.savePledge({ ...open, result: { at: now(), kept, signature } })
       setPledges(owlStore.getPledges())
       setJustSigned(
-        kept ? 'Kept, and written on Solana. Streak +1.' : 'Closed and written on Solana. Pick a rule and go again.',
+        kept
+          ? 'Kept, and written on Solana. Streak +1.'
+          : early
+            ? 'Ended early and written on Solana as broken. Pick a rule and go again.'
+            : 'Closed and written on Solana. Pick a rule and go again.',
       )
     } catch (e) {
       console.warn(
@@ -315,6 +323,33 @@ export function PledgeFeature() {
             <Button isDisabled={check.isFetching} size="sm" variant="ghost" onPress={() => void check.refetch()}>
               {check.isFetching ? 'Checking…' : 'Re-check now'}
             </Button>
+            {!c || c.status === 'active' ? (
+              confirmEnd ? (
+                <View className="gap-2">
+                  <Text style={{ color: OWL.amber, fontSize: 14, lineHeight: 20 }}>
+                    Ending early is written on Solana as broken and resets your streak. Sure?
+                  </Text>
+                  <View className="flex-row gap-2">
+                    <Button
+                      className="flex-1"
+                      isDisabled={sending}
+                      size="sm"
+                      variant="danger"
+                      onPress={() => void signResult(false, true)}
+                    >
+                      {sending ? 'Waiting for wallet…' : 'Yes, end it'}
+                    </Button>
+                    <Button className="flex-1" size="sm" variant="ghost" onPress={() => setConfirmEnd(false)}>
+                      Keep going
+                    </Button>
+                  </View>
+                </View>
+              ) : (
+                <Button size="sm" variant="ghost" onPress={() => setConfirmEnd(true)}>
+                  End early (counts as broken)
+                </Button>
+              )
+            ) : null}
           </Card>
         </Rise>
       ) : (

@@ -8,6 +8,7 @@ import { captureRef } from 'react-native-view-shot'
 
 import UsageStats from '../../../modules/usage-stats'
 import { fetchTrades } from '@/features/api/owlbrake-api'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { SAMPLE_WALLET, useViewWallet } from '@/features/core/data-access/use-view-wallet'
 import { weeklyReport, type WeeklyReport } from '@/features/insights/util/report'
@@ -93,10 +94,9 @@ function Card({ r, pledge, isSample }: { r: WeeklyReport; pledge: string | null;
               : money(-r.revengeCostUsd)
         }
       />
-      <Line
-        label="Telegram / X / Discord"
-        value={r.scrollMinutes === null ? 'off' : `${(r.scrollMinutes / 60).toFixed(1)} h`}
-      />
+      {r.scrollMinutes !== null ? (
+        <Line label="Telegram / X / Discord" value={`${(r.scrollMinutes / 60).toFixed(1)} h`} />
+      ) : null}
       {pledge ? <Line color={OWL.violet} label="Pledge" value={pledge} /> : null}
 
       <Text style={{ color: OWL.fog, fontSize: 11, marginTop: 16, textAlign: 'center' }}>
@@ -111,6 +111,8 @@ export function ReportFeature() {
   const param = useLocalSearchParams<{ wallet?: string }>().wallet
   const address = param || view.address
   const isSample = address === SAMPLE_WALLET
+  const isMine = !!view.account && address === view.account.address
+  const { cluster } = useAppCluster()
   const ref = useRef<ComponentRef<typeof View>>(null)
   const [shareError, setShareError] = useState<string | null>(null)
 
@@ -120,14 +122,15 @@ export function ReportFeature() {
       const t = now()
       const res = await fetchTrades(address!, 8)
       let scrollMinutes: number | null = null
-      if (UsageStats.hasPermission()) {
+      // Phone time only belongs on the card of the user's own wallet.
+      if (isMine && UsageStats.hasPermission()) {
         const from = t - 7 * 86_400_000
         const events = await UsageStats.getEvents(from, t, scrollPkgs(owlStore.getOffPkgs()))
         scrollMinutes = Object.values(minutesByApp(buildSessions(events, t), from, t)).reduce((a, b) => a + b, 0)
       }
       const open = owlStore
         .getPledges()
-        .filter((p) => p.wallet === address)
+        .filter((p) => p.wallet === address && p.cluster === cluster.id)
         .sort((a, b) => b.start - a.start)[0]
       let pledge: string | null = null
       if (open) {
@@ -139,7 +142,7 @@ export function ReportFeature() {
       }
       return { pledge, report: weeklyReport(res.trades, { now: t, scrollMinutes }) }
     },
-    queryKey: ['owlbrake', 'report', address],
+    queryKey: ['owlbrake', 'report', address, isMine, cluster.id],
   })
 
   async function share() {

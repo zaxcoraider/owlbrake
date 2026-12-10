@@ -8,6 +8,7 @@ import UsageStats from '../../../modules/usage-stats'
 import { fetchTrades } from '@/features/api/owlbrake-api'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { useViewWallet } from '@/features/core/data-access/use-view-wallet'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { TiltCard } from '@/features/tilt/ui/tilt-card'
@@ -41,7 +42,7 @@ function Stat({ label, value, color = OWL.text }: { label: string; value: string
 }
 
 /** Today so far: trades, closed profit/loss, minutes in chat/social apps. */
-function useToday(wallet: string) {
+function useToday(wallet: string, usePhone: boolean) {
   return useQuery({
     queryFn: async () => {
       const t = now()
@@ -52,22 +53,23 @@ function useToday(wallet: string) {
       const today = res.trades.filter((x) => Date.parse(x.time) >= start)
       const pnl = today.reduce((s, x) => s + (x.pnlUsd ?? 0), 0)
       let scrollMin: number | null = null
-      if (UsageStats.hasPermission()) {
+      if (usePhone && UsageStats.hasPermission()) {
         const events = await UsageStats.getEvents(start, t, scrollPkgs(owlStore.getOffPkgs()))
         scrollMin = Object.values(minutesByApp(buildSessions(events, t), start, t)).reduce((a, b) => a + b, 0)
       }
       return { pnl, scrollMin, trades: today.length }
     },
     enabled: !!wallet,
-    queryKey: ['owlbrake', 'today', wallet],
+    queryKey: ['owlbrake', 'today', wallet, usePhone],
     staleTime: 60_000,
   })
 }
 
 function PledgeSummary({ wallet }: { wallet: string }) {
+  const { cluster } = useAppCluster()
   const open = owlStore
     .getPledges()
-    .filter((p) => p.wallet === wallet && !p.result)
+    .filter((p) => p.wallet === wallet && p.cluster === cluster.id && !p.result)
     .sort((a, b) => b.start - a.start)[0]
   const check = useQuery({
     enabled: !!open,
@@ -105,7 +107,7 @@ function PledgeSummary({ wallet }: { wallet: string }) {
 
 export function HomeFeature() {
   const { account, address, isSample } = useViewWallet()
-  const today = useToday(address ?? '')
+  const today = useToday(address ?? '', !isSample)
   const [tone, setTone] = useState<string>(OWL.calm)
   const onLevel = useCallback(
     (l: 'calm' | 'warming' | 'tilt' | null) =>
@@ -143,7 +145,12 @@ export function HomeFeature() {
                 label="Profit/loss"
                 value={d ? money(d.pnl) : '–'}
               />
-              <Stat label="Chat apps" value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`} />
+              {isSample ? null : (
+                <Stat
+                  label="Chat apps"
+                  value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`}
+                />
+              )}
             </View>
           )}
         </Card>
