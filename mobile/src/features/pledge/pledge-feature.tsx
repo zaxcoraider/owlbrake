@@ -5,7 +5,6 @@ import { Card } from 'heroui-native/card'
 import { useCallback, useRef, useState } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 import Animated, { FadeIn, ReduceMotion, ZoomIn } from 'react-native-reanimated'
-import Svg, { Path } from 'react-native-svg'
 
 import { fetchTrades } from '@/features/api/owlbrake-api'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -26,7 +25,7 @@ import {
 import { TestSolCard } from '@/features/pledge/ui/test-sol-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { Toast } from '@/features/ui/toast'
-import { PressScale, Rise, Sparks } from '@/features/ui/motion'
+import { PressScale, Rise } from '@/features/ui/motion'
 import { CoinGeckoCredit, FONT, Heading, Label, OWL, TextAction } from '@/features/ui/owl'
 import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
@@ -65,49 +64,6 @@ function DayDots({ total, done, brokeOn }: { total: number; done: number; brokeO
   )
 }
 
-/** Shown once right after signing: a check pops in with a soft spring. */
-function SignedBurst({ text }: { text: string }) {
-  return (
-    <Animated.View
-      entering={ZoomIn.springify().damping(14).reduceMotion(ReduceMotion.System)}
-      style={{
-        alignItems: 'center',
-        backgroundColor: 'rgba(63,191,155,0.10)',
-        borderColor: 'rgba(63,191,155,0.35)',
-        borderRadius: 16,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: 12,
-        padding: 14,
-      }}
-    >
-      <View
-        style={{
-          alignItems: 'center',
-          backgroundColor: OWL.calm,
-          borderRadius: 999,
-          height: 32,
-          justifyContent: 'center',
-          width: 32,
-        }}
-      >
-        <Svg height={18} viewBox="0 0 24 24" width={18}>
-          <Path
-            d="M5 12.5 L10 17 L19 7.5"
-            fill="none"
-            stroke={OWL.bg}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={3}
-          />
-        </Svg>
-      </View>
-      <Text style={{ color: OWL.text, flex: 1, fontSize: 15, lineHeight: 21 }}>{text}</Text>
-      <Sparks colors={[OWL.calm, OWL.amber, OWL.violet, OWL.text]} />
-    </Animated.View>
-  )
-}
-
 function ExplorerLink({ signature, cluster, label }: { signature: string; cluster: string; label: string }) {
   return (
     <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(explorerUrl(signature, cluster))}>
@@ -125,6 +81,7 @@ export function PledgeFeature() {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [justSigned, setJustSigned] = useState<string | null>(null)
+  const hideSigned = useCallback(() => setJustSigned(null), [])
   const sponsoredRef = useRef(false)
   const [needSol, setNeedSol] = useState(false)
   const [previewAt] = useState(now) // start time shown in the memo preview
@@ -272,8 +229,6 @@ export function PledgeFeature() {
           </Text>
           <WalletIdentity address={account.address} prefix="Signing as " />
         </Rise>
-
-        {justSigned ? <SignedBurst text={justSigned} /> : null}
 
         <Rise index={1}>
           <View
@@ -491,6 +446,7 @@ export function PledgeFeature() {
         <CoinGeckoCredit extra="trades checked onchain" />
       </ShellUiPage>
       {error ? <Toast message={error} onHide={hideError} /> : null}
+      {justSigned && !error ? <Toast message={justSigned} onHide={hideSigned} tone="info" /> : null}
     </View>
   )
 }
