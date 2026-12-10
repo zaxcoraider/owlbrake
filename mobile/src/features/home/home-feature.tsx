@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { Button } from 'heroui-native/button'
 import { Link } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useCallback, useState } from 'react'
@@ -13,9 +15,11 @@ import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { TiltCard } from '@/features/tilt/ui/tilt-card'
 import { PressScale, Rise, useCountUp } from '@/features/ui/motion'
+import { OwlMark } from '@/features/ui/owl-mark'
 import { CoinGeckoCredit, FONT, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
+import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
@@ -138,6 +142,28 @@ function PledgeSummary({ wallet }: { wallet: string }) {
   )
 }
 
+// Shown after the user disconnects their wallet in Settings (onboarding always leaves a wallet or sample mode).
+function ConnectPrompt() {
+  const { connect } = useMobileWallet()
+  return (
+    <ShellUiPage centered>
+      <View className="items-center gap-3">
+        <OwlMark size={110} />
+        <Heading size={30}>No wallet connected</Heading>
+        <Text style={{ color: OWL.fog, fontSize: 16, lineHeight: 24, textAlign: 'center' }}>
+          Connect your Solana wallet to see your tilt score, today&apos;s trades and your pledge.
+        </Text>
+      </View>
+      <WalletUiConnectButton connect={connect} size="lg">
+        Connect wallet
+      </WalletUiConnectButton>
+      <Button variant="outline" onPress={() => owlStore.setSampleMode(true)}>
+        Try the sample wallet
+      </Button>
+    </ShellUiPage>
+  )
+}
+
 export function HomeFeature() {
   const { account, address, isSample } = useViewWallet()
   const today = useToday(address ?? '', !isSample)
@@ -147,7 +173,7 @@ export function HomeFeature() {
       setTone(l === 'tilt' ? OWL.ember : l === 'warming' ? OWL.amber : OWL.calm),
     [],
   )
-  if (!address) return null // onboarding guarantees a wallet or sample mode
+  if (!address) return <ConnectPrompt />
   const d = today.data
 
   return (
