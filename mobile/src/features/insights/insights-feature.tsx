@@ -133,7 +133,7 @@ export function InsightsFeature() {
                 <Text style={{ color: OWL.text, fontSize: 15, lineHeight: 22 }}>
                   {data.kept.trades} trades fit your{' '}
                   {data.kept.habits === 1 ? 'costly habit' : `${data.kept.habits} costly habits`} below. Together they
-                  lost {money(-data.kept.usd)}. Skip them and your result would be{' '}
+                  lost ${Math.round(data.kept.usd).toLocaleString()}. Skip them and your result would be{' '}
                   <Text style={{ color: data.kept.totalPnl + data.kept.usd < 0 ? OWL.ember : OWL.calm }}>
                     {money(data.kept.totalPnl + data.kept.usd)}
                   </Text>{' '}
