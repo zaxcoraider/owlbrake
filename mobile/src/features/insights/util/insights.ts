@@ -15,6 +15,7 @@ export const SCROLL_LOOKBACK_MS = 60 * 60_000
 export const HEAVY_SCROLL_MIN = 20 // minutes in chat/social apps in the hour before buying
 export const SWITCH_WINDOW_MS = 2 * 60_000
 export const DOOM_DAY_MIN = 120 // minutes in chat/social apps in a day
+export const TINY_LIQUIDITY_USD = 50_000 // a token's pool liquidity now, from CoinGecko
 
 export type InsightTrade = {
   time: string
@@ -37,8 +38,9 @@ export type PhoneData = {
 export type Group = { label: string; n: number; avgPnl: number; totalPnl: number; winRate: number }
 
 export type Insight = {
-  id: 'late_night' | 'revenge' | 'busy_days' | 'quick_flips' | 'scroll_before' | 'tg_switch' | 'doom_days'
-  source: 'trades' | 'phone'
+  id:
+    'late_night' | 'revenge' | 'busy_days' | 'quick_flips' | 'scroll_before' | 'tg_switch' | 'doom_days' | 'tiny_tokens'
+  source: 'trades' | 'phone' | 'market'
   status: 'ok' | 'not_enough'
   title: string
   proof: string
@@ -64,14 +66,16 @@ export const localClock: Clock = {
   hourOf: (ms) => new Date(ms).getHours(),
 }
 
-type Priced = { entry: number; exit: number; pnl: number; holdS: number }
+type Priced = { entry: number; exit: number; pnl: number; holdS: number; mint: string }
+/** An insight plus the rule that picks its group's trades (used for "money you'd have kept"). */
+type Scored = { insight: Insight; match: (s: Priced) => boolean }
 
 function pricedSells(trades: InsightTrade[]): Priced[] {
   const out: Priced[] = []
   for (const t of trades) {
     if (t.soldMint === null || t.pnlUsd === null || t.holdSeconds === null) continue
     const exit = Date.parse(t.time)
-    out.push({ entry: exit - t.holdSeconds * 1000, exit, holdS: t.holdSeconds, pnl: t.pnlUsd })
+    out.push({ entry: exit - t.holdSeconds * 1000, exit, holdS: t.holdSeconds, mint: t.soldMint, pnl: t.pnlUsd })
   }
   return out.sort((a, b) => a.entry - b.entry)
 }
@@ -149,7 +153,7 @@ function compare(
 
 // ---------- Trade-only insights ----------
 
-export function lateNight(sells: Priced[], clock: Clock, w: string): Insight {
+export function lateNight(sells: Priced[], clock: Clock, w: string): Scored {
   const isLate = (ms: number) => {
     const h = clock.hourOf(ms)
     return h >= LATE_NIGHT.from && h < LATE_NIGHT.to
@@ -167,7 +171,7 @@ export function lateNight(sells: Priced[], clock: Clock, w: string): Insight {
     )
     return { label: `${String(from).padStart(2, '0')}–${String(from + 4).padStart(2, '0')}`, n: g.n, value: g.avgPnl }
   })
-  const out = compare(
+  const insight = compare(
     { bars: buckets, id: 'late_night', source: 'trades', unit: 'trades' },
     'On trades you open after midnight',
     group('After midnight (00–04)', late),
@@ -175,17 +179,17 @@ export function lateNight(sells: Priced[], clock: Clock, w: string): Insight {
     MIN_TRADES,
     w,
   )
-  return out
+  return { insight, match: (s) => isLate(s.entry) }
 }
 
 /** A buy opened within 15 minutes after a losing sell. */
-export function revenge(sells: Priced[], w: string): Insight {
+export function revenge(sells: Priced[], w: string): Scored {
   const losses = sells
     .filter((s) => s.pnl < 0)
     .map((s) => s.exit)
     .sort((a, b) => a - b)
   const afterLoss = (entry: number) => losses.some((t) => t <= entry && entry - t <= REVENGE_WINDOW_MS)
-  return compare(
+  const insight = compare(
     { id: 'revenge', source: 'trades', unit: 'trades' },
     'When you buy within 15 min of a loss',
     group(
@@ -199,10 +203,11 @@ export function revenge(sells: Priced[], w: string): Insight {
     MIN_TRADES,
     w,
   )
+  return { insight, match: (s) => afterLoss(s.entry) }
 }
 
-export function quickFlips(sells: Priced[], w: string): Insight {
-  return compare(
+export function quickFlips(sells: Priced[], w: string): Scored {
+  const insight = compare(
     { id: 'quick_flips', source: 'trades', unit: 'trades' },
     'When you sell within 10 min of buying',
     group(
@@ -216,10 +221,11 @@ export function quickFlips(sells: Priced[], w: string): Insight {
     MIN_TRADES,
     w,
   )
+  return { insight, match: (s) => s.holdS < QUICK_FLIP_S }
 }
 
 /** Days with many trades vs calmer days; PnL summed per day of the sell. */
-export function busyDays(trades: InsightTrade[], sells: Priced[], clock: Clock, w: string): Insight {
+export function busyDays(trades: InsightTrade[], sells: Priced[], clock: Clock, w: string): Scored {
   const count: Record<string, number> = {}
   for (const t of trades) {
     const d = clock.dayOf(Date.parse(t.time))
@@ -236,7 +242,7 @@ export function busyDays(trades: InsightTrade[], sells: Priced[], clock: Clock, 
   const days = Object.keys(pnlByDay)
   const busy = days.filter((d) => (count[d] ?? 0) >= busyAt).map((d) => pnlByDay[d])
   const calm = days.filter((d) => (count[d] ?? 0) < busyAt).map((d) => pnlByDay[d])
-  return compare(
+  const insight = compare(
     { id: 'busy_days', source: 'trades', unit: 'days' },
     `On days you make ${busyAt}+ trades`,
     group(`Busy days (${busyAt}+ trades)`, busy),
@@ -244,6 +250,7 @@ export function busyDays(trades: InsightTrade[], sells: Priced[], clock: Clock, 
     MIN_DAYS,
     w,
   )
+  return { insight, match: (s) => (count[clock.dayOf(s.exit)] ?? 0) >= busyAt }
 }
 
 // ---------- Phone insights ----------
@@ -257,11 +264,11 @@ function overlapMin(sessions: PhoneSession[], from: number, to: number): number 
   return ms / 60_000
 }
 
-export function scrollBefore(sells: Priced[], phone: PhoneData, w: string): Insight {
+export function scrollBefore(sells: Priced[], phone: PhoneData, w: string): Scored {
   const covered = sells.filter((s) => s.entry - SCROLL_LOOKBACK_MS >= phone.coverageFrom)
   const heavy = (s: Priced) =>
     overlapMin(phone.scrollSessions, s.entry - SCROLL_LOOKBACK_MS, s.entry) >= HEAVY_SCROLL_MIN
-  return compare(
+  const insight = compare(
     { id: 'scroll_before', source: 'phone', unit: 'trades' },
     `After ${HEAVY_SCROLL_MIN}+ min in Telegram/X/Discord in the hour before buying`,
     group(
@@ -275,14 +282,15 @@ export function scrollBefore(sells: Priced[], phone: PhoneData, w: string): Insi
     MIN_TRADES,
     w,
   )
+  return { insight, match: (s) => s.entry - SCROLL_LOOKBACK_MS >= phone.coverageFrom && heavy(s) }
 }
 
 /** Bought within 2 minutes of leaving a chat/social app: likely bought straight from a call. */
-export function chatSwitch(sells: Priced[], phone: PhoneData, w: string): Insight {
+export function chatSwitch(sells: Priced[], phone: PhoneData, w: string): Scored {
   const covered = sells.filter((s) => s.entry >= phone.coverageFrom)
   const switched = (s: Priced) =>
     phone.scrollSessions.some((x) => x.end <= s.entry + 30_000 && s.entry - x.end <= SWITCH_WINDOW_MS)
-  return compare(
+  const insight = compare(
     { id: 'tg_switch', source: 'phone', unit: 'trades' },
     'When you buy straight from a Telegram/X/Discord chat',
     group(
@@ -296,9 +304,10 @@ export function chatSwitch(sells: Priced[], phone: PhoneData, w: string): Insigh
     MIN_TRADES,
     w,
   )
+  return { insight, match: (s) => s.entry >= phone.coverageFrom && switched(s) }
 }
 
-export function doomDays(sells: Priced[], phone: PhoneData, clock: Clock, w: string): Insight {
+export function doomDays(sells: Priced[], phone: PhoneData, clock: Clock, w: string): Scored {
   const pnlByDay: Record<string, number> = {}
   for (const s of sells) {
     if (s.exit < phone.coverageFrom) continue
@@ -307,7 +316,7 @@ export function doomDays(sells: Priced[], phone: PhoneData, clock: Clock, w: str
   }
   const days = Object.keys(pnlByDay)
   const isDoom = (d: string) => (phone.scrollMinutesByDay[d] ?? 0) >= DOOM_DAY_MIN
-  return compare(
+  const insight = compare(
     { id: 'doom_days', source: 'phone', unit: 'days' },
     `On days with ${DOOM_DAY_MIN / 60}h+ in Telegram/X/Discord`,
     group(
@@ -321,34 +330,79 @@ export function doomDays(sells: Priced[], phone: PhoneData, clock: Clock, w: str
     MIN_DAYS,
     w,
   )
+  return { insight, match: (s) => s.exit >= phone.coverageFrom && isDoom(clock.dayOf(s.exit)) }
+}
+
+// ---------- Market insight (CoinGecko token liquidity) ----------
+
+/** Sells of tokens whose pool now holds under $50k vs the rest. Tokens we have no liquidity for are left out. */
+export function tinyTokens(sells: Priced[], liquidity: Record<string, number | null>, w: string): Scored {
+  const known = sells.filter((s) => typeof liquidity[s.mint] === 'number')
+  const tiny = (s: Priced) => typeof liquidity[s.mint] === 'number' && liquidity[s.mint]! < TINY_LIQUIDITY_USD
+  const insight = compare(
+    { id: 'tiny_tokens', source: 'market', unit: 'trades' },
+    `On tiny tokens (under $${TINY_LIQUIDITY_USD / 1000}k liquidity now)`,
+    group(
+      'Tiny tokens',
+      known.filter(tiny).map((s) => s.pnl),
+    ),
+    group(
+      'Bigger tokens',
+      known.filter((s) => !tiny(s)).map((s) => s.pnl),
+    ),
+    MIN_TRADES,
+    w,
+  )
+  return { insight, match: tiny }
 }
 
 // ---------- Feed ----------
 
+/** "If you had skipped the trades behind your costly habits." Each trade counts once, even if it fits two habits. */
+export type Kept = { usd: number; trades: number; habits: number; totalPnl: number }
+
+function keptIfSkipped(sells: Priced[], scored: Scored[]): Kept | null {
+  const costly = scored.filter((x) => x.insight.status === 'ok' && x.insight.verdict === 'worse')
+  if (!costly.length) return null
+  const skipped = sells.filter((s) => costly.some((c) => c.match(s)))
+  const lost = skipped.reduce((sum, s) => sum + s.pnl, 0)
+  if (lost >= 0) return null // those trades made money overall: nothing to claim
+  return {
+    habits: costly.length,
+    totalPnl: sells.reduce((sum, s) => sum + s.pnl, 0),
+    trades: skipped.length,
+    usd: -lost,
+  }
+}
+
 export function buildInsights(
   trades: InsightTrade[],
   phone: PhoneData | null,
-  opts: { clock?: Clock; windowLabel: string },
-): { insights: Insight[]; pricedSells: number } {
+  opts: { clock?: Clock; windowLabel: string; liquidity?: Record<string, number | null> },
+): { insights: Insight[]; pricedSells: number; kept: Kept | null } {
   const clock = opts.clock ?? localClock
   const w = opts.windowLabel
   const sells = pricedSells(trades)
-  const all: Insight[] = [
+  const scored: Scored[] = [
     lateNight(sells, clock, w),
     revenge(sells, w),
     busyDays(trades, sells, clock, w),
     quickFlips(sells, w),
   ]
-  if (phone) all.push(scrollBefore(sells, phone, w), chatSwitch(sells, phone, w), doomDays(sells, phone, clock, w))
+  if (opts.liquidity) scored.push(tinyTokens(sells, opts.liquidity, w))
+  if (phone) {
+    scored.push(scrollBefore(sells, phone, w), chatSwitch(sells, phone, w), doomDays(sells, phone, clock, w))
+  }
+  const all = scored.map((x) => x.insight)
   // Costly habits first (biggest cost first), then "does better", then "no difference", then "not enough data".
   const rank = (i: Insight) => (i.verdict === 'worse' ? 0 : i.verdict === 'better' ? 1 : i.verdict === 'same' ? 2 : 3)
   all.sort((a, b) => rank(a) - rank(b) || b.costUsd - a.costUsd)
-  return { insights: all, pricedSells: sells.length }
+  return { insights: all, kept: keptIfSkipped(sells, scored), pricedSells: sells.length }
 }
 
 /** Extra money lost on revenge buys vs your other buys (for the report card). 0 = no extra cost; null = not enough data. */
 export function revengeCost(trades: InsightTrade[]): number | null {
-  const r = revenge(pricedSells(trades), '')
+  const r = revenge(pricedSells(trades), '').insight
   if (r.status !== 'ok') return null
   return r.verdict === 'worse' ? r.costUsd : 0
 }

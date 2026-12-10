@@ -23,6 +23,7 @@ import {
   streak,
 } from '@/features/pledge/util/pledge'
 import { TestSolCard } from '@/features/pledge/ui/test-sol-card'
+import { Witnesses } from '@/features/pledge/ui/witnesses'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { Toast } from '@/features/ui/toast'
 import { PressScale, Rise } from '@/features/ui/motion'
@@ -279,6 +280,7 @@ export function PledgeFeature() {
                   </Text>
                 </View>
               ) : null}
+              {!confirmEnd && (!c || c.status === 'active') ? <Witnesses pledge={open} /> : null}
               {c && c.status !== 'active' && (cluster.id !== 'solana:devnet' || needSol) ? (
                 <TestSolCard address={account.address} />
               ) : null}

@@ -95,7 +95,11 @@ export function InsightCard({ insight }: { insight: Insight }) {
                 : 'No real difference'}
         </Text>
         <Text style={{ color: OWL.fog, fontSize: 13 }}>
-          {insight.source === 'phone' ? 'from your phone and trades' : 'from your trades'}
+          {insight.source === 'phone'
+            ? 'from your phone and trades'
+            : insight.source === 'market'
+              ? 'from your trades and CoinGecko liquidity'
+              : 'from your trades'}
         </Text>
       </View>
       <Text

@@ -177,3 +177,49 @@ test('feed: proven insights first, biggest cost first; no phone = no phone cards
   for (let i = 1; i < ok.length; i++) assert.ok(ok[i - 1].costUsd >= ok[i].costUsd)
   assert.equal(r.insights[r.insights.length - 1].status, 'not_enough')
 })
+
+test('tiny tokens: compares sells by CoinGecko liquidity, leaves unknown tokens out', () => {
+  const trades: InsightTrade[] = []
+  for (let i = 0; i < 6; i++) {
+    trades.push({ ...sell(DAY0 + i * 24 * H + 14 * H, -20), soldMint: 'TINY' })
+    trades.push({ ...sell(DAY0 + i * 24 * H + 15 * H, 5), soldMint: 'BIG' })
+    trades.push({ ...sell(DAY0 + i * 24 * H + 16 * H, -999), soldMint: 'UNKNOWN' })
+  }
+  const r = buildInsights(trades, null, {
+    clock: utc,
+    liquidity: { BIG: 2_000_000, TINY: 12_000, UNKNOWN: null },
+    windowLabel: 'test',
+  })
+  const tiny = byId(r, 'tiny_tokens')
+  assert.equal(tiny.status, 'ok')
+  assert.equal(tiny.verdict, 'worse')
+  assert.equal(tiny.group!.n, 6)
+  assert.equal(tiny.rest!.n, 6) // UNKNOWN is in neither group
+  assert.equal(tiny.source, 'market')
+  // No liquidity given: the card is not built at all.
+  assert.equal(
+    buildInsights(trades, null, { clock: utc, windowLabel: 'test' }).insights.some((i) => i.id === 'tiny_tokens'),
+    false,
+  )
+})
+
+test('money kept: sums the trades behind costly habits once each, never invents a gain', () => {
+  const trades: InsightTrade[] = []
+  for (let d = 0; d < 6; d++) {
+    trades.push(sell(DAY0 + d * 24 * H + 2 * H, -40, 60)) // opened late night: costly habit
+    trades.push(sell(DAY0 + d * 24 * H + 14 * H, 10, 60)) // daytime: fine
+  }
+  const r = buildInsights(trades, null, { clock: utc, windowLabel: 'test' })
+  assert.ok(r.kept)
+  assert.equal(r.kept.trades, 6)
+  assert.equal(r.kept.usd, 240)
+  assert.equal(r.kept.totalPnl, -180)
+
+  // Nothing costly: nothing to claim.
+  const fine: InsightTrade[] = []
+  for (let d = 0; d < 6; d++) {
+    fine.push(sell(DAY0 + d * 24 * H + 2 * H, 10, 60))
+    fine.push(sell(DAY0 + d * 24 * H + 14 * H, 10, 60))
+  }
+  assert.equal(buildInsights(fine, null, { clock: utc, windowLabel: 'test' }).kept, null)
+})

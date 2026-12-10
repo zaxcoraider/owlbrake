@@ -16,7 +16,10 @@ export function useInsights(wallet: string | null, usePhone: boolean) {
         usePhone ? loadPhoneData().catch(() => null) : null,
       ])
       const windowLabel = trades.capped ? `since ${fmtDate(trades.coveredFrom)}` : `last ${trades.window.days} days`
-      const result = buildInsights(trades.trades, phone, { windowLabel })
+      const liquidity = Object.fromEntries(
+        Object.entries(trades.tokens).map(([mint, t]) => [mint, t.liquidityUsd ?? null]),
+      )
+      const result = buildInsights(trades.trades, phone, { liquidity, windowLabel })
       return { ...result, hasPhoneAccess: phone !== null, phone, usePhone, trades, windowLabel }
     },
     queryKey: ['owlbrake', 'insights', wallet, usePhone],

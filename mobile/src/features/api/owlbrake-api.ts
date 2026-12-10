@@ -33,7 +33,14 @@ export type TradesResponse = {
   trades: WalletTrade[]
   tokens: Record<
     string,
-    { symbol: string | null; name: string | null; imageUrl: string | null; priceUsd: number | null }
+    {
+      symbol: string | null
+      name: string | null
+      imageUrl: string | null
+      priceUsd: number | null
+      /** Pool liquidity now, in USD (CoinGecko onchain). */
+      liquidityUsd?: number | null
+    }
   >
   source: string
 }
@@ -63,4 +70,22 @@ export async function fetchTrades(wallet: string, days = 90): Promise<TradesResp
     throw new Error(body?.error ?? `Owlbrake server had a problem (${res.status}). Try again in a minute.`)
   }
   return body as TradesResponse
+}
+
+export type Witness = { wallet: string; signature: string; time: number | null }
+
+/** Wallets that signed as witnesses of a pledge (read from Solana by the backend). */
+export async function fetchWitnesses(pledgeSig: string, cluster: string): Promise<Witness[]> {
+  const c = cluster.replace('solana:', '')
+  const res = await fetch(`${API_URL}/api/witnesses?pledge=${encodeURIComponent(pledgeSig)}&cluster=${c}`)
+  const body = await res.json().catch(() => null)
+  if (!res.ok || !body) throw new Error(body?.error ?? "Couldn't load witnesses right now.")
+  return body.witnesses as Witness[]
+}
+
+/** A Blink link: opens in any browser, the friend signs with their own wallet. */
+export function witnessLink(pledgeSig: string, cluster: string): string {
+  const c = cluster.replace('solana:', '')
+  const action = `${API_URL}/api/actions/witness?pledge=${pledgeSig}&cluster=${c}`
+  return `https://dial.to/?action=${encodeURIComponent(`solana-action:${action}`)}&cluster=${c}`
 }

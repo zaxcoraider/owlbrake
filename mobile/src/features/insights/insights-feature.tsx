@@ -123,6 +123,26 @@ export function InsightsFeature() {
             </Rise>
           ) : null}
 
+          {data.kept ? (
+            <Rise index={1}>
+              <View style={{ backgroundColor: OWL.card, borderRadius: 24, gap: 6, padding: 22 }}>
+                <Label>Money you&apos;d have kept</Label>
+                <Text style={{ color: OWL.calm, fontFamily: FONT.heading, fontSize: 44, lineHeight: 52 }}>
+                  {money(data.kept.usd)}
+                </Text>
+                <Text style={{ color: OWL.text, fontSize: 15, lineHeight: 22 }}>
+                  {data.kept.trades} trades fit your{' '}
+                  {data.kept.habits === 1 ? 'costly habit' : `${data.kept.habits} costly habits`} below. Together they
+                  lost {money(-data.kept.usd)}. Skip them and your result would be{' '}
+                  <Text style={{ color: data.kept.totalPnl + data.kept.usd < 0 ? OWL.ember : OWL.calm }}>
+                    {money(data.kept.totalPnl + data.kept.usd)}
+                  </Text>{' '}
+                  instead of {money(data.kept.totalPnl)}.
+                </Text>
+              </View>
+            </Rise>
+          ) : null}
+
           {!isMine ? (
             <Text className="text-sm leading-relaxed text-foreground/60">
               Phone-habit cards are hidden here: they only make sense for your own wallet, matched with your own phone.
