@@ -129,7 +129,7 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - 8 Dec: the release APK is 145 MB because it carries 4 chip types. Can shrink by building only arm64-v8a for phones (Seeker is arm64), keeping x86_64 for the emulator.
 - 8 Dec: Uniwind requires every theme (light AND dark) to define the same variables, so --radius has to sit in both.
 
-## 10 Dec (afternoon): v0.1.5 built, NOT released yet (needs user OK)
+## 10 Dec (afternoon): v0.1.5 RELEASED with user OK (README + .env.example + screenshot updated per rules first)
 - **Money you'd have kept** (Insights hero): union of trades behind "worse" habits; sample wallet +$764.
 - **Tiny-token insight** (CoinGecko liquidity now < $50k): sample wallet −$2.48 vs +$0.09 a trade.
 - **Pledge witnesses**: friend opens owlbrake.app/w/<pledgeSig>?c=devnet (own page; dial.to is PAUSED/503, don't rely on it). Page: injected wallet provider signs, else "Open in Phantom/Solflare" deep links. Solana Action also at /api/actions/witness (GET/POST, actions.json). Tx = memo `owlbrake:witness:v1:<sig16>` + 0-lamport transfer carrying reference key sha256("owlbrake-witness:"+sig); devnet fee sponsored. /api/witnesses lists them; /api/witness-send relays only witness txs. App shows witnesses on the active pledge + "Ask a friend to witness" share.
