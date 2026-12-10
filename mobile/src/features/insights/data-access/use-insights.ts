@@ -11,7 +11,10 @@ export function useInsights(wallet: string | null, usePhone: boolean) {
   return useQuery({
     enabled: !!wallet,
     queryFn: async () => {
-      const [trades, phone] = await Promise.all([fetchTrades(wallet!, 90), usePhone ? loadPhoneData().catch(() => null) : null])
+      const [trades, phone] = await Promise.all([
+        fetchTrades(wallet!, 90),
+        usePhone ? loadPhoneData().catch(() => null) : null,
+      ])
       const windowLabel = trades.capped ? `since ${fmtDate(trades.coveredFrom)}` : `last ${trades.window.days} days`
       const result = buildInsights(trades.trades, phone, { windowLabel })
       return { ...result, hasPhoneAccess: phone !== null, phone, usePhone, trades, windowLabel }

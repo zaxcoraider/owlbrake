@@ -15,6 +15,7 @@ import { Rise } from '@/features/ui/motion'
 import { OwlMark } from '@/features/ui/owl-mark'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { CoinGeckoCredit, FONT, Heading, Label, OWL, ScreenTitle, TextAction } from '@/features/ui/owl'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 
 export function InsightsFeature() {
@@ -41,8 +42,8 @@ export function InsightsFeature() {
     return (
       <ShellUiPage centered>
         <View className="gap-2">
-          <Text className="text-3xl font-bold text-foreground">When do you lose money?</Text>
-          <Text className="leading-relaxed text-foreground/70">
+          <Heading size={34}>When do you lose money?</Heading>
+          <Text style={{ color: OWL.fog, fontSize: 16, lineHeight: 24 }}>
             Owlbrake reads your Solana trades (via CoinGecko) and your phone habits (on this phone only) and shows the
             patterns behind your losses.
           </Text>
@@ -74,23 +75,19 @@ export function InsightsFeature() {
 
   return (
     <ShellUiPage>
-      <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-1">
-          <Text className="text-xs uppercase tracking-wide text-foreground/50">
-            {isSample ? 'Sample wallet (a real public trader)' : override ? 'Looking at' : 'Your wallet'}
+      <ScreenTitle title="Insights">
+        <View className="flex-row items-center justify-between gap-2">
+          <Text numberOfLines={1} style={{ color: OWL.fog, flex: 1, fontSize: 14 }}>
+            {isSample ? 'Sample wallet, a real public trader' : override ? 'Looking at' : 'Your wallet'}{' '}
+            <Text style={{ color: OWL.text }}>{ellipsify(wallet, 4)}</Text>
           </Text>
-          <Text className="font-semibold text-foreground">{ellipsify(wallet, 6)}</Text>
+          {override ? (
+            <TextAction onPress={() => setOverride(null)}>{account ? 'Back to mine' : 'Change'}</TextAction>
+          ) : (
+            <TextAction onPress={() => setOverride(SAMPLE_WALLET)}>Try sample</TextAction>
+          )}
         </View>
-        {override ? (
-          <Button size="sm" variant="ghost" onPress={() => setOverride(null)}>
-            {account ? 'Back to mine' : 'Change'}
-          </Button>
-        ) : (
-          <Button size="sm" variant="ghost" onPress={() => setOverride(SAMPLE_WALLET)}>
-            Try sample
-          </Button>
-        )}
-      </View>
+      </ScreenTitle>
 
       {q.isLoading ? (
         <Rise className="items-center gap-4 py-12">
@@ -104,28 +101,31 @@ export function InsightsFeature() {
         </Card>
       ) : data ? (
         <>
-          <Rise>
-            <Card className="gap-1 p-5">
-              <Text className="text-xs uppercase tracking-wide text-foreground/50">
-                Profit/loss on closed trades · {data.windowLabel}
-              </Text>
-              <Text
-                className="text-3xl font-bold"
-                style={{ color: data.trades.summary.realisedPnlUsd < 0 ? '#E0604A' : '#3FBF9B' }}
-              >
-                {money(data.trades.summary.realisedPnlUsd)}
-              </Text>
-              <Text className="text-xs text-foreground/60">
-                {data.trades.summary.trades} trades · {data.pricedSells} sells with known cost ·{' '}
-                {data.trades.summary.wins} wins / {data.trades.summary.losses} losses
-              </Text>
-            </Card>
-          </Rise>
+          {data.trades.summary.trades > 0 ? (
+            <Rise>
+              <View className="gap-1 py-2">
+                <Label>Profit/loss on closed trades, {data.windowLabel}</Label>
+                <Text
+                  style={{
+                    color: data.trades.summary.realisedPnlUsd < 0 ? OWL.ember : OWL.calm,
+                    fontFamily: FONT.heading,
+                    fontSize: 52,
+                    lineHeight: 60,
+                  }}
+                >
+                  {money(data.trades.summary.realisedPnlUsd)}
+                </Text>
+                <Text style={{ color: OWL.fog, fontSize: 14, lineHeight: 20 }}>
+                  {data.trades.summary.wins} wins and {data.trades.summary.losses} losses across{' '}
+                  {data.trades.summary.trades} trades
+                </Text>
+              </View>
+            </Rise>
+          ) : null}
 
           {!isMine ? (
             <Text className="text-sm leading-relaxed text-foreground/60">
-              Phone-habit cards are hidden here: they only make sense for your own wallet, matched with your own
-              phone.
+              Phone-habit cards are hidden here: they only make sense for your own wallet, matched with your own phone.
             </Text>
           ) : !data.hasPhoneAccess ? (
             <Card className="gap-3 p-5">
@@ -142,7 +142,7 @@ export function InsightsFeature() {
 
           {data.trades.summary.trades > 0 ? (
             <Link asChild href={{ params: { wallet: wallet ?? '' }, pathname: '/insights/report' }}>
-              <Button variant="outline">Weekly report card →</Button>
+              <Button variant="outline">Weekly report card</Button>
             </Link>
           ) : null}
 
@@ -175,9 +175,7 @@ export function InsightsFeature() {
                 </Rise>
               ))}
 
-          <Text className="pb-4 text-center text-xs text-foreground/50">
-            {data.trades.source} · Phone data stays on this phone
-          </Text>
+          <CoinGeckoCredit extra="phone data stays on this phone" />
         </>
       ) : null}
     </ShellUiPage>

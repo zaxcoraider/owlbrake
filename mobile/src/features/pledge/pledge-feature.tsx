@@ -26,7 +26,7 @@ import {
 import { TestSolCard } from '@/features/pledge/ui/test-sol-card'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { PressScale, Rise, Sparks } from '@/features/ui/motion'
-import { CoinGeckoCredit, Heading, Label, Num, OWL } from '@/features/ui/owl'
+import { CoinGeckoCredit, FONT, Heading, Label, OWL, TextAction } from '@/features/ui/owl'
 import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { executeSponsoredMemo, SponsorUnavailableError } from '@/features/wallet/util/execute-sponsored-memo'
@@ -131,7 +131,8 @@ export function PledgeFeature() {
 
   // Per network: a devnet test pledge must never block a real mainnet one.
   const mine = account
-    ? pledges.filter((p) => p.wallet === account.address && p.cluster === cluster.id).sort((a, b) => b.start - a.start) : []
+    ? pledges.filter((p) => p.wallet === account.address && p.cluster === cluster.id).sort((a, b) => b.start - a.start)
+    : []
   const open = mine.find((p) => !p.result) ?? null
 
   const check = useQuery({
@@ -260,7 +261,7 @@ export function PledgeFeature() {
   return (
     <ShellUiPage glow={OWL.violet}>
       <Rise className="gap-1 pt-2">
-        <Heading>{open ? 'Your promise' : 'Pick one rule'}</Heading>
+        <Heading size={34}>{open ? 'Your promise' : 'Pick one rule'}</Heading>
         <Text style={{ color: OWL.fog }}>
           {open
             ? 'Signed on Solana. Checked against your real trades.'
@@ -272,20 +273,27 @@ export function PledgeFeature() {
       {justSigned ? <SignedBurst text={justSigned} /> : null}
 
       <Rise index={1}>
-        <Card className="flex-row items-center justify-between p-5">
-          <View className="gap-1">
-            <Label>Pledges kept in a row</Label>
+        <View
+          className="flex-row items-center gap-4"
+          style={{ backgroundColor: OWL.card, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14 }}
+        >
+          <Text style={{ color: kept ? OWL.calm : OWL.fog, fontFamily: FONT.heading, fontSize: 40, lineHeight: 46 }}>
+            {kept}
+          </Text>
+          <View className="flex-1 gap-0.5">
+            <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>
+              {kept === 0 ? 'No streak yet' : kept === 1 ? 'Pledge kept in a row' : 'Pledges kept in a row'}
+            </Text>
             <Text style={{ color: OWL.fog, fontSize: 13 }}>
               {kept ? 'Keep it going.' : 'Your first one starts the streak.'}
             </Text>
           </View>
-          <Num style={{ color: kept ? OWL.calm : OWL.fog, fontSize: 34, fontWeight: '700' }}>{kept}</Num>
-        </Card>
+        </View>
       </Rise>
 
       {open ? (
         <Rise index={2}>
-          <Card className="gap-4 p-5" style={{ borderLeftColor: c ? statusColor : OWL.violet, borderLeftWidth: 4 }}>
+          <Card className="gap-4 p-5" style={{ borderRadius: 24 }}>
             <View className="gap-1">
               <Label color={OWL.violet}>Active pledge</Label>
               <Heading size={22}>{ruleOf(open.rule).title}</Heading>
@@ -311,7 +319,6 @@ export function PledgeFeature() {
                 <Text style={{ color: OWL.fog, fontSize: 12 }}>Ends {new Date(pledgeEnd(open)).toLocaleString()}</Text>
               </View>
             ) : null}
-            <ExplorerLink cluster={open.cluster} label="See your pledge on Solana" signature={open.signature} />
             {c && c.status !== 'active' && (cluster.id !== 'solana:devnet' || needSol) ? (
               <TestSolCard address={account.address} />
             ) : null}
@@ -320,9 +327,24 @@ export function PledgeFeature() {
                 {sending ? 'Waiting for wallet…' : `Sign the result (${c.status}) and close`}
               </Button>
             ) : null}
-            <Button isDisabled={check.isFetching} size="sm" variant="ghost" onPress={() => void check.refetch()}>
-              {check.isFetching ? 'Checking…' : 'Re-check now'}
-            </Button>
+            {confirmEnd ? null : (
+              <View className="flex-row flex-wrap items-center gap-x-6 gap-y-1 pt-1">
+                <TextAction
+                  color={OWL.violet}
+                  onPress={() => void Linking.openURL(explorerUrl(open.signature, open.cluster))}
+                >
+                  View on Solana
+                </TextAction>
+                <TextAction disabled={check.isFetching} onPress={() => void check.refetch()}>
+                  {check.isFetching ? 'Checking…' : 'Re-check'}
+                </TextAction>
+                {!c || c.status === 'active' ? (
+                  <TextAction color={OWL.fog} onPress={() => setConfirmEnd(true)}>
+                    End early
+                  </TextAction>
+                ) : null}
+              </View>
+            )}
             {!c || c.status === 'active' ? (
               confirmEnd ? (
                 <View className="gap-2">
@@ -344,11 +366,7 @@ export function PledgeFeature() {
                     </Button>
                   </View>
                 </View>
-              ) : (
-                <Button size="sm" variant="ghost" onPress={() => setConfirmEnd(true)}>
-                  End early (counts as broken)
-                </Button>
-              )
+              ) : null
             ) : null}
           </Card>
         </Rise>

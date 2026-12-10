@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'expo-router'
-import { Card } from 'heroui-native/card'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useCallback, useState } from 'react'
 import { Text, View } from 'react-native'
 
@@ -13,7 +13,7 @@ import { checkPledge, now, PLEDGE_RULES } from '@/features/pledge/util/pledge'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { TiltCard } from '@/features/tilt/ui/tilt-card'
 import { PressScale, Rise, useCountUp } from '@/features/ui/motion'
-import { CoinGeckoCredit, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
+import { CoinGeckoCredit, FONT, Heading, Label, money, Num, OWL } from '@/features/ui/owl'
 import { scrollPkgs } from '@/features/usage/data-access/apps'
 import { buildSessions, minutesByApp } from '@/features/usage/util/sessions'
 import { WalletIdentity } from '@/features/wallet/ui/wallet-identity'
@@ -26,7 +26,17 @@ function greeting(h: number) {
   return 'Good evening'
 }
 
-function Stat({ label, value, color = OWL.text }: { label: string; value: string; color?: string }) {
+function Stat({
+  label,
+  value,
+  color = OWL.text,
+  divided,
+}: {
+  label: string
+  value: string
+  color?: string
+  divided?: boolean
+}) {
   // Roll the number part (e.g. "12m", "+$4.20") from 0 when it first arrives.
   const m = /^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/.exec(value)
   const num = m ? Number(m[2]) : 0
@@ -34,9 +44,12 @@ function Stat({ label, value, color = OWL.text }: { label: string; value: string
   const rolled = useCountUp(Math.round(num * 10 ** decimals), 800) / 10 ** decimals
   if (m) value = `${m[1]}${rolled.toFixed(decimals)}${m[3]}`
   return (
-    <View className="flex-1 gap-1">
+    <View
+      className="flex-1 items-center gap-1"
+      style={divided ? { borderLeftColor: OWL.line, borderLeftWidth: 1 } : undefined}
+    >
+      <Num style={{ color, fontSize: 24, fontWeight: '600' }}>{value}</Num>
       <Label>{label}</Label>
-      <Num style={{ color, fontSize: 22, fontWeight: '700' }}>{value}</Num>
     </View>
   )
 }
@@ -79,27 +92,47 @@ function PledgeSummary({ wallet }: { wallet: string }) {
   return (
     <Link asChild href="/pledge">
       <PressScale accessibilityRole="button">
-        <Card className="gap-2 p-5" style={{ borderLeftColor: OWL.violet, borderLeftWidth: 4 }}>
-          <Label color={OWL.violet}>Your pledge</Label>
-          {open ? (
-            <>
-              <Text style={{ color: OWL.text, fontSize: 17, fontWeight: '600' }}>
-                {PLEDGE_RULES.find((r) => r.id === open.rule)?.title}
-              </Text>
-              <Text style={{ color: check.data?.status === 'broken' ? OWL.ember : OWL.calm }}>
-                {check.data
-                  ? check.data.status === 'broken'
-                    ? 'Broken. Sign the result and start again.'
-                    : check.data.status === 'kept'
-                      ? 'Kept all 7 days! Sign the result.'
-                      : `Day ${check.data.dayNumber} of ${open.days}: kept so far`
-                  : 'Checking…'}
-              </Text>
-            </>
-          ) : (
-            <Text style={{ color: OWL.text }}>No pledge yet. Pick one rule for 7 days and sign it on Solana →</Text>
-          )}
-        </Card>
+        <View
+          className="flex-row items-center gap-4"
+          style={{ backgroundColor: OWL.card, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 16 }}
+        >
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: 'rgba(156,140,255,0.14)',
+              borderRadius: 14,
+              height: 44,
+              justifyContent: 'center',
+              width: 44,
+            }}
+          >
+            <Ionicons color={OWL.violet} name="shield-checkmark" size={22} />
+          </View>
+          <View className="flex-1 gap-1">
+            {open ? (
+              <>
+                <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>
+                  {PLEDGE_RULES.find((r) => r.id === open.rule)?.title}
+                </Text>
+                <Text style={{ color: check.data?.status === 'broken' ? OWL.ember : OWL.calm, fontSize: 14 }}>
+                  {check.data
+                    ? check.data.status === 'broken'
+                      ? 'Broken. Sign the result and start again.'
+                      : check.data.status === 'kept'
+                        ? 'Kept all 7 days! Sign the result.'
+                        : `Day ${check.data.dayNumber} of ${open.days}: kept so far`
+                    : 'Checking…'}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>Make a 7-day pledge</Text>
+                <Text style={{ color: OWL.fog, fontSize: 14 }}>Pick one rule and sign it on Solana</Text>
+              </>
+            )}
+          </View>
+          <Ionicons color={OWL.fog} name="chevron-forward" size={18} />
+        </View>
       </PressScale>
     </Link>
   )
@@ -120,7 +153,7 @@ export function HomeFeature() {
   return (
     <ShellUiPage glow={tone}>
       <Rise className="gap-1 pt-2">
-        <Heading>{greeting(new Date().getHours())}</Heading>
+        <Heading size={34}>{greeting(new Date().getHours())}</Heading>
         {isSample ? (
           <Text style={{ color: OWL.fog }}>Sample wallet (a real public trader) · {ellipsify(address, 5)}</Text>
         ) : (
@@ -133,27 +166,35 @@ export function HomeFeature() {
       </Rise>
 
       <Rise index={2}>
-        <Card className="gap-3 p-5">
-          <Label>Today so far</Label>
-          {today.error ? (
-            <Text style={{ color: OWL.ember }}>Couldn&apos;t load today&apos;s trades. Try again in a minute.</Text>
-          ) : (
-            <View className="flex-row gap-3">
-              <Stat label="Trades" value={d ? String(d.trades) : '–'} />
-              <Stat
-                color={!d ? OWL.text : d.pnl < 0 ? OWL.ember : OWL.calm}
-                label="Profit/loss"
-                value={d ? money(d.pnl) : '–'}
-              />
-              {isSample ? null : (
+        <View className="gap-3">
+          <Text style={{ color: OWL.text, fontFamily: FONT.heading, fontSize: 20, paddingHorizontal: 4 }}>
+            Today so far
+          </Text>
+          <View style={{ backgroundColor: OWL.card, borderRadius: 20, paddingVertical: 18 }}>
+            {today.error ? (
+              <Text style={{ color: OWL.ember, paddingHorizontal: 18 }}>
+                Couldn&apos;t load today&apos;s trades. Try again in a minute.
+              </Text>
+            ) : (
+              <View className="flex-row">
+                <Stat label="Trades" value={d ? String(d.trades) : '–'} />
                 <Stat
-                  label="Chat apps"
-                  value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`}
+                  color={!d ? OWL.text : d.pnl < 0 ? OWL.ember : OWL.calm}
+                  divided
+                  label="Profit/loss"
+                  value={d ? money(d.pnl) : '–'}
                 />
-              )}
-            </View>
-          )}
-        </Card>
+                {isSample ? null : (
+                  <Stat
+                    divided
+                    label="Chat apps"
+                    value={!d ? '–' : d.scrollMin === null ? 'off' : `${Math.round(d.scrollMin)}m`}
+                  />
+                )}
+              </View>
+            )}
+          </View>
+        </View>
       </Rise>
 
       {account ? (

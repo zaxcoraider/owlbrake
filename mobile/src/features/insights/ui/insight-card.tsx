@@ -3,12 +3,12 @@ import { Text, View } from 'react-native'
 
 import { type Insight, money } from '@/features/insights/util/insights'
 import { GrowBar } from '@/features/ui/motion'
+import { FONT, OWL } from '@/features/ui/owl'
 
-// Colours from design.md: calm teal, amber, ember red.
-const CALM = '#3FBF9B'
-const EMBER = '#E0604A'
-const AMBER = '#E8A33D'
-const MUTED = '#9CA3AF'
+const CALM = OWL.calm
+const EMBER = OWL.ember
+const AMBER = OWL.amber
+const MUTED = OWL.fog
 
 const verdictColor = (i: Insight) =>
   i.verdict === 'worse' ? EMBER : i.verdict === 'better' ? CALM : i.verdict === 'same' ? AMBER : MUTED
@@ -82,9 +82,10 @@ export function InsightCard({ insight }: { insight: Insight }) {
   const color = verdictColor(insight)
   const proven = insight.status === 'ok'
   return (
-    <Card className="gap-3 p-5" style={{ borderLeftColor: color, borderLeftWidth: 4 }}>
+    <Card className="gap-3 p-5" style={{ borderRadius: 24 }}>
       <View className="flex-row items-center gap-2">
-        <Text className="text-xs font-semibold uppercase tracking-wide" style={{ color }}>
+        <View style={{ backgroundColor: color, borderRadius: 999, height: 8, width: 8 }} />
+        <Text style={{ color, fontSize: 13, fontWeight: '600' }}>
           {!proven
             ? 'Not enough data yet'
             : insight.verdict === 'worse'
@@ -93,12 +94,20 @@ export function InsightCard({ insight }: { insight: Insight }) {
                 ? 'Working for you'
                 : 'No real difference'}
         </Text>
-        <Text className="text-xs text-foreground/50">· {insight.source === 'phone' ? 'phone + trades' : 'trades'}</Text>
+        <Text style={{ color: OWL.fog, fontSize: 13 }}>
+          {insight.source === 'phone' ? 'from your phone and trades' : 'from your trades'}
+        </Text>
       </View>
-      <Text className={proven ? 'text-xl font-bold text-foreground' : 'text-base font-semibold text-foreground/70'}>
+      <Text
+        style={
+          proven
+            ? { color: OWL.text, fontFamily: FONT.heading, fontSize: 22, lineHeight: 28 }
+            : { color: OWL.fog, fontSize: 16, fontWeight: '600', lineHeight: 22 }
+        }
+      >
         {insight.title}
       </Text>
-      <Text className="text-xs leading-relaxed text-foreground/60">{insight.proof}</Text>
+      <Text style={{ color: OWL.fog, fontSize: 13, lineHeight: 19 }}>{insight.proof}</Text>
       {proven && insight.group && insight.rest ? <CompareBars insight={insight} /> : null}
       {proven && insight.bars ? <HourBars bars={insight.bars} /> : null}
     </Card>

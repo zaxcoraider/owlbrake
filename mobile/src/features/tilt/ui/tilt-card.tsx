@@ -1,6 +1,5 @@
 import * as Notifications from 'expo-notifications'
 import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
 import { Switch } from 'heroui-native/switch'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
@@ -10,7 +9,7 @@ import { runTiltCheck, setupNotifications, TILT_CHANNEL } from '@/features/tilt/
 import { registerTiltTask } from '@/features/tilt/data-access/tilt-task'
 import { TiltGauge } from '@/features/tilt/ui/tilt-gauge'
 import { tiltMessage } from '@/features/tilt/util/tilt'
-import { OWL, tiltColor } from '@/features/ui/owl'
+import { FONT, OWL, TextAction, tiltColor } from '@/features/ui/owl'
 
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -96,9 +95,18 @@ export function TiltCard({
   }, [level, onLevel])
 
   return (
-    <Card className="gap-4 p-5">
+    <View className="gap-4">
       <TiltGauge label={last ? LABEL[last.level] : 'tilt'} score={score} />
-      <Text style={{ color: last && !error ? tiltColor(last.score) : OWL.fog, fontSize: 16, textAlign: 'center' }}>
+      <Text
+        style={{
+          color: last && !error ? tiltColor(last.score) : OWL.fog,
+          fontFamily: FONT.headingItalic,
+          fontSize: 19,
+          lineHeight: 26,
+          paddingHorizontal: 12,
+          textAlign: 'center',
+        }}
+      >
         {error && last ? `Last known (${hhmm(last.at)}): ${sentence(last)}` : sentence(last)}
       </Text>
       {last && last.parts.length > 1 ? (
@@ -111,20 +119,25 @@ export function TiltCard({
         </View>
       ) : null}
       {error ? <Text style={{ color: OWL.ember }}>{error}</Text> : null}
-      <View className="flex-row items-center justify-between">
-        <Text style={{ color: OWL.fog, fontSize: 12 }}>{last ? `Checked ${hhmm(last.at)}` : ' '}</Text>
-        <View className="flex-row gap-1">
-          <Button isDisabled={busy} size="sm" variant="ghost" onPress={() => void check()}>
-            {busy ? 'Checking…' : 'Check now'}
-          </Button>
-          <Button size="sm" variant="ghost" onPress={() => void preview()}>
-            Preview warning
-          </Button>
-        </View>
+      <View className="flex-row items-center justify-center gap-6">
+        <TextAction disabled={busy} onPress={() => void check()}>
+          {busy ? 'Checking…' : 'Check now'}
+        </TextAction>
+        <TextAction color={OWL.fog} onPress={() => void preview()}>
+          Preview a warning
+        </TextAction>
       </View>
+      {last ? (
+        <Text style={{ color: OWL.fog, fontSize: 12, marginTop: -8, textAlign: 'center' }}>
+          Last checked {hhmm(last.at)}
+        </Text>
+      ) : null}
 
       {!canWatch ? null : watching ? (
-        <View className="flex-row items-center justify-between gap-3">
+        <View
+          className="flex-row items-center justify-between gap-3"
+          style={{ backgroundColor: OWL.card, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14 }}
+        >
           <Text style={{ color: OWL.fog, flex: 1, fontSize: 13 }}>
             Watching in the background every ~15 min. At most 1 warning an hour.
           </Text>
@@ -139,6 +152,6 @@ export function TiltCard({
       ) : (
         <Button onPress={() => void turnOnWarnings()}>Warn me when I&apos;m tilting</Button>
       )}
-    </Card>
+    </View>
   )
 }

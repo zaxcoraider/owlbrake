@@ -1,10 +1,7 @@
-import Constants from 'expo-constants'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Link } from 'expo-router'
-import { Button } from 'heroui-native/button'
-import { Card } from 'heroui-native/card'
 import { Switch } from 'heroui-native/switch'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
@@ -13,13 +10,13 @@ import UsageStats from '../../../modules/usage-stats'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { Label, OWL } from '@/features/ui/owl'
+import { Group, OWL, ScreenTitle, TextAction } from '@/features/ui/owl'
 import { isScrollApp, TRACKED_APPS } from '@/features/usage/data-access/apps'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
-import packageJson from '../../../package.json'
+import { UpdateCard } from '@/features/update/update-card'
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <View className="flex-row items-center justify-between gap-3 py-2">{children}</View>
+  return <View className="flex-row items-center justify-between gap-3">{children}</View>
 }
 
 function LinkRow({
@@ -74,34 +71,32 @@ export function SettingsFeatureEntry() {
 
   return (
     <ShellUiPage>
-      <Card className="gap-1 p-5">
-        <Label>Wallet</Label>
+      <ScreenTitle title="Settings" />
+
+      <Group title="Wallet">
         <Row>
           <Text style={{ color: OWL.text, fontSize: 16 }}>
             {account ? ellipsify(account.address, 6) : 'Not connected'}
           </Text>
           {account ? (
-            <Button size="sm" variant="ghost" onPress={() => void disconnect()}>
+            <TextAction color={OWL.fog} onPress={() => void disconnect()}>
               Disconnect
-            </Button>
+            </TextAction>
           ) : (
-            <Button size="sm" onPress={() => void connect().then(() => owlStore.setSampleMode(false))}>
-              Connect
-            </Button>
+            <TextAction onPress={() => void connect().then(() => owlStore.setSampleMode(false))}>Connect</TextAction>
           )}
         </Row>
         <LinkRow
-          detail={`${cluster.label}${cluster.id === 'solana:mainnet' ? '' : ' (test network: pledges are free)'}`}
+          detail={`${cluster.label}${cluster.id === 'solana:mainnet' ? '' : ', a test network where pledges are free'}`}
           href="/settings/cluster"
           icon="server-outline"
           title="Network for pledges"
         />
-      </Card>
+      </Group>
 
-      <Card className="gap-1 p-5">
-        <Label>Tilt warnings</Label>
+      <Group footer="Owlbrake checks every 15 minutes and sends at most one warning an hour." title="Tilt warnings">
         <Row>
-          <Text style={{ color: OWL.text, flex: 1, fontSize: 16 }}>Send warnings (max 1 an hour)</Text>
+          <Text style={{ color: OWL.text, flex: 1, fontSize: 16 }}>Send warnings</Text>
           <Switch
             isSelected={!muted}
             onSelectedChange={(on: boolean) => {
@@ -110,10 +105,9 @@ export function SettingsFeatureEntry() {
             }}
           />
         </Row>
-      </Card>
+      </Group>
 
-      <Card className="gap-1 p-5">
-        <Label>Apps that count as scrolling</Label>
+      <Group title="Apps that count as scrolling">
         {scrollApps.length ? (
           scrollApps.map((a) => (
             <Row key={a.pkg}>
@@ -122,54 +116,48 @@ export function SettingsFeatureEntry() {
             </Row>
           ))
         ) : (
-          <Text style={{ color: OWL.fog, fontSize: 14, paddingVertical: 8 }}>
+          <Text style={{ color: OWL.fog, fontSize: 14, lineHeight: 20 }}>
             No Telegram, X or Discord on this phone yet. They&apos;ll count automatically once installed.
           </Text>
         )}
-        <Text style={{ color: OWL.fog, fontSize: 12 }}>
-          Usage access is {usageOn ? 'on' : 'off'}.{' '}
-          <Text style={{ color: OWL.calm }} onPress={() => UsageStats.openSettings()}>
-            Change in Android settings
-          </Text>
-        </Text>
-      </Card>
+        <Row>
+          <Text style={{ color: OWL.text, flex: 1, fontSize: 16 }}>Usage access is {usageOn ? 'on' : 'off'}</Text>
+          <TextAction onPress={() => UsageStats.openSettings()}>Change</TextAction>
+        </Row>
+      </Group>
 
-      <Card className="gap-3 p-5">
-        <Label>Privacy</Label>
-        <Text style={{ color: OWL.text, fontSize: 15, lineHeight: 22 }}>
-          Your phone habits never leave this phone. Owlbrake&apos;s server only ever sees your public wallet address, to
-          fetch your trades from CoinGecko. Pledges are public on Solana: that&apos;s the point.
-        </Text>
-        <Button
-          style={{ backgroundColor: confirmDelete ? OWL.ember : undefined }}
-          variant={confirmDelete ? 'primary' : 'outline'}
-          onPress={() => (confirmDelete ? void deleteEverything() : setConfirmDelete(true))}
-        >
-          {confirmDelete ? 'Tap again to delete everything' : 'Delete everything on this phone'}
-        </Button>
-        {confirmDelete ? (
-          <Text style={{ color: OWL.fog, fontSize: 12 }}>
-            Removes settings, pledge history and cached data, disconnects your wallet and restarts onboarding. Pledges
-            already on Solana stay there.
-          </Text>
-        ) : null}
-      </Card>
+      <Group title="App updates">
+        <UpdateCard />
+      </Group>
 
-      <Card className="gap-1 p-5">
-        <Label>About</Label>
+      <Group
+        footer="Your phone habits never leave this phone. Owlbrake's server only sees your public wallet address, to fetch your trades from CoinGecko. Pledges are public on Solana: that's the point."
+        title="Privacy"
+      >
+        <View className="gap-2">
+          <TextAction
+            color={OWL.ember}
+            onPress={() => (confirmDelete ? void deleteEverything() : setConfirmDelete(true))}
+          >
+            {confirmDelete ? 'Tap again to delete everything' : 'Delete everything on this phone'}
+          </TextAction>
+          {confirmDelete ? (
+            <Text style={{ color: OWL.fog, fontSize: 13, lineHeight: 19 }}>
+              Removes settings, pledge history and cached data, disconnects your wallet and restarts onboarding. Pledges
+              already on Solana stay there.
+            </Text>
+          ) : null}
+        </View>
+      </Group>
+
+      <Group footer="Market and trade data by CoinGecko API. Wallet via Solana Mobile Wallet Adapter." title="About">
         <LinkRow
-          detail="Raw phone usage + trades, for checking"
+          detail="Raw phone usage and trades, for checking"
           href="/tools/debug"
           icon="pulse-outline"
           title="Data check"
         />
-        <Text style={{ color: OWL.fog, fontSize: 12, paddingTop: 8 }}>
-          Market and trade data by CoinGecko API. Wallet via Solana Mobile Wallet Adapter.
-        </Text>
-        <Text style={{ color: OWL.fog, fontSize: 12 }}>
-          {Constants.expoConfig?.name ?? 'Owlbrake'} v{packageJson.version}
-        </Text>
-      </Card>
+      </Group>
     </ShellUiPage>
   )
 }

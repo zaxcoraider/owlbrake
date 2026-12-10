@@ -131,7 +131,7 @@ export function TiltGauge({ score, label }: { score: number | null; label: strin
         <Text style={{ color, fontFamily: FONT.heading, fontSize: 56, fontVariant: ['tabular-nums'], lineHeight: 62 }}>
           {score === null ? '–' : shown}
         </Text>
-        <Text style={{ color: OWL.fog, fontSize: 13, letterSpacing: 1.2 }}>{label.toUpperCase()}</Text>
+        <Text style={{ color: OWL.fog, fontSize: 15 }}>{label.charAt(0).toUpperCase() + label.slice(1)}</Text>
       </View>
     </View>
   )

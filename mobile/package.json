@@ -29,7 +29,7 @@
     "mobile-wallet-adapter"
   ],
   "main": "./index.js",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
@@ -48,7 +48,9 @@
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.13",
     "expo-dev-client": "~58.0.16",
+    "expo-file-system": "~58.0.17",
     "expo-font": "~58.0.10",
+    "expo-intent-launcher": "~58.0.3",
     "expo-linking": "~58.0.14",
     "expo-notifications": "~58.1.11",
     "expo-router": "~58.0.27",
