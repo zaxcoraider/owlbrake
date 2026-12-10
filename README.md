@@ -81,7 +81,7 @@ Everyone half-suspects this about themselves. Nobody has the numbers, because th
 
 ## ✨ What it does
 
-1. **Connect your wallet** with Mobile Wallet Adapter: Seeker Seed Vault, Phantom or Solflare. No account, no email.
+1. **Connect your wallet** with Mobile Wallet Adapter, the Solana Mobile standard. Tested with Solflare and the Solana Mobile Fake Wallet. No account, no email.
 2. **Insights from your real trades.** Owlbrake reads 90 days of trades from CoinGecko. Each card compares one group of trades with the rest, shows the sample size, and stays hidden below 5 trades a side.
    - **Money you'd have kept.** The trades behind your costly habits, each counted once. On the sample wallet: *725 trades lost $764; skip them and the result is −$321 instead of −$1,084.*
    - **Revenge buys**, meaning a buy within 15 minutes of a losing sell, plus late-night trades, your busiest days and quick flips.
@@ -115,7 +115,7 @@ Owlbrake asks for one sensitive thing: Android's **Usage access**. It's worth ex
 ## ▶ Try it in 2 minutes
 
 1. Install the **[APK](https://github.com/zaxcoraider/owlbrake/releases/latest/download/owlbrake.apk)** (allow "install unknown apps" for your browser).
-2. Open Owlbrake and **connect a wallet**: Phantom, Solflare, Seeker, or the Solana Mobile Fake Wallet.
+2. Open Owlbrake and **connect a wallet** that supports Mobile Wallet Adapter. We tested Solflare and the Solana Mobile Fake Wallet.
 3. No memecoin trades of your own? On **Insights**, tap **Try sample** to load a real, busy public trader, clearly labelled.
 4. Tap **Allow Usage access** for the phone-habit cards. Android keeps only some history, so these get richer each day the app is installed.
    *Switch greyed out ("Restricted setting")?* Android 13+ does this for apps installed outside the Play Store. Open **App info → ⋮ → Allow restricted settings**, then try again. The app shows the same tip.
@@ -141,13 +141,13 @@ From the raw trades, the backend works out **profit or loss on every sell**. Tok
 
 ## ◎ How Solana and Solana Mobile are used
 
-- **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`, from the official Solana Mobile Expo template) to connect and sign, with Seeker Seed Vault, Phantom and Solflare.
+- **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`, from the official Solana Mobile Expo template) to connect and sign. Tested with Solflare on a real Android phone and with the Solana Mobile Fake Wallet. Seed Vault and Phantom use the same standard, but we haven't tested them.
 - **Pledges are Solana transactions.** A Memo carries the promise, for example `owlbrake:pledge:v1:no-night:7d:1765280000:tz+330`, and a second memo records the result. It is public and permanent: a promise you can't quietly delete.
 - **Sponsored fees on devnet.** [`/api/sponsor-pledge`](app/api/sponsor-pledge/route.ts) builds the memo transaction with Owlbrake's devnet wallet as **fee payer**. Your wallet only adds its signature. It accepts only Owlbrake's own note formats, with per-IP and per-wallet limits.
 - **Witnesses: a Solana Action plus a reference key.** A witness signs a Memo (`owlbrake:witness:v1:<pledge>`) and a 0-SOL transfer that carries a **reference key** derived from the pledge signature (sha256; nobody holds its key). The app finds every witness of a pledge with one `getSignaturesForAddress` call.
   - The transaction is a standard **Solana Action** ([`/api/actions/witness`](app/api/actions/witness/route.ts) with `actions.json`), so Blink clients can show it.
   - dial.to was down during the hackathon, so friends use Owlbrake's own page, `owlbrake.app/w/<pledge>`, which opens in Phantom's or Solflare's in-app browser.
-- **Seeker.** The `.skr` name (`@solana-mobile/skr-domain`) and the Seeker Genesis Token check (`@solana-mobile/skr-genesis-token`).
+- **Seeker.** The `.skr` name (`@solana-mobile/skr-domain`) and the Seeker Genesis Token check (`@solana-mobile/skr-genesis-token`). Not tested on a Seeker yet: we don't have one.
 - **Native, and Android-only by design.** Phone data comes from our own Kotlin Expo module wrapping `UsageStatsManager`, which iOS doesn't allow. The app has no web views. The witness page is only a small companion website for friends without the app.
 
 ## ⚙️ How it works
@@ -213,7 +213,8 @@ By default the app talks to the live backend at `https://owlbrake.vercel.app`, s
 - Android keeps a limited amount of detailed usage history, so phone-habit insights need a few days of the app being installed. Trade insights work straight away for any wallet.
 - Background checks run about every 15 minutes, Android's minimum, not instantly.
 - The tiny-token insight uses each token's liquidity **today**, not on the day of the trade, so tokens that died since show as tiny. Tokens outside the 150 most-traded are left out of that card.
-- Witness signing is tested on devnet with a test wallet through the live server. Signing inside the Phantom and Solflare in-app browsers is still to be tested on a real phone.
+- Mobile Wallet Adapter is tested with Solflare (real Android phone) and the Solana Mobile Fake Wallet. Phantom, Seeker Seed Vault and the Seeker-only features (`.skr` name, Genesis Token) are not tested yet.
+- Witness signing is tested on devnet: in Solflare's in-app browser on a real Android phone (the witness was a second wallet of our own), and with a test wallet through the live server. Phantom's in-app browser is not tested yet.
 - Insights show patterns in **your own** history, with sample sizes. They are not financial advice.
 
 ---

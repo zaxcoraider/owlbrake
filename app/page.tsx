@@ -11,7 +11,7 @@ const steps = [
   {
     img: "/home.png",
     title: "Connect your wallet",
-    text: "Mobile Wallet Adapter, with Seeker Seed Vault, Phantom or Solflare. No account, no email.",
+    text: "Any Mobile Wallet Adapter wallet. Tested with Solflare. No account, no email.",
   },
   {
     img: "/insights.png",
@@ -227,7 +227,7 @@ export default function Home() {
               Open source on GitHub
             </a>
           </div>
-          <p className="final-note">48 MB APK. Updates install from inside the app. Works with Seeker, Phantom and Solflare.</p>
+          <p className="final-note">48 MB APK. Updates install from inside the app. Connects with Mobile Wallet Adapter, tested with Solflare.</p>
         </section>
       </main>
 
