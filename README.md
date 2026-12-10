@@ -116,7 +116,7 @@ Owlbrake asks for one sensitive thing: Android's **Usage access**. It's worth ex
 6. On your active pledge, tap **Ask a friend to witness** and open the link on another device that has a wallet.
 7. On **Home**, tap **Preview a warning** to see a tilt notification.
 
-The app starts on **devnet**, so trying it is free. Switch to **mainnet** in Settings → Network (the fee is about 0.000005 SOL, paid by you).
+The app starts on **devnet**, so trying it is free. Switch to **mainnet** in Settings → Network for pledges (the fee is about 0.000005 SOL, paid by you).
 
 ## 🦎 How CoinGecko API is used
 
