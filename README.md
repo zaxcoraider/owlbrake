@@ -5,10 +5,16 @@
 <h3 align="center">Memecoin traders rarely lose money on bad coins.<br>They lose it at 2am, right after a loss, three hours deep in Telegram.<br>Owlbrake reads your phone and your real trades, shows you which habits cost you money,<br>and puts on the brakes before the next one.</h3>
 
 <p align="center">
+  <a href="https://youtu.be/_ZVyM-pT2do"><img alt="Watch the 2:30 demo" src="https://img.shields.io/badge/▶_Watch-2:30_demo-E0604A?style=for-the-badge&labelColor=0E1116"></a>
   <a href="https://github.com/zaxcoraider/owlbrake/releases/latest/download/owlbrake.apk"><img alt="Download the APK" src="https://img.shields.io/badge/⬇_Download-Android_APK-3FBF9B?style=for-the-badge&labelColor=0E1116"></a>
   <a href="#-try-it-in-2-minutes"><img alt="Try it in 2 minutes" src="https://img.shields.io/badge/▶_Try_it-2_minutes-E8A33D?style=for-the-badge&labelColor=0E1116"></a>
   <a href="https://owlbrake.app"><img alt="Website" src="https://img.shields.io/badge/🦉_Website-owlbrake.app-E9E7E2?style=for-the-badge&labelColor=0E1116"></a>
   <a href="#-your-data-stays-yours"><img alt="Privacy" src="https://img.shields.io/badge/🔒_Privacy-phone_data_never_leaves-9C8CFF?style=for-the-badge&labelColor=0E1116"></a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/_ZVyM-pT2do"><img src="brand/demo-thumbnail.png" alt="Watch the Owlbrake demo on YouTube (2:30)" width="720"></a><br>
+  <sub>▶ Watch the 2:30 demo on YouTube</sub>
 </p>
 
 <p align="center">
