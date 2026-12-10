@@ -11,6 +11,7 @@ import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { AmbientGlow, EASE_OUT, Rise } from '@/features/ui/motion'
 import { FONT, Heading, OWL } from '@/features/ui/owl'
 import { OwlMark } from '@/features/ui/owl-mark'
+import { openUsageAccess, RestrictedHint } from '@/features/usage/ui/usage-access'
 import { TRACKED_APPS } from '@/features/usage/data-access/apps'
 import { friendlyWalletError } from '@/features/wallet/util/friendly-wallet-error'
 
@@ -133,8 +134,9 @@ function StepUsage({ next }: { next: () => void }) {
         </>
       ) : (
         <>
-          <Button onPress={() => UsageStats.openSettings()}>Open Usage access</Button>
+          <Button onPress={openUsageAccess}>Open Usage access</Button>
           <Text style={{ color: OWL.fog, fontSize: 13 }}>Find Owlbrake in the list, switch it on, then come back.</Text>
+          <RestrictedHint />
           <Button variant="ghost" onPress={next}>
             Skip for now (trades only)
           </Button>

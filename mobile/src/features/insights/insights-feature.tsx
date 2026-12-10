@@ -13,6 +13,7 @@ import { InsightCard } from '@/features/insights/ui/insight-card'
 import { money } from '@/features/insights/util/insights'
 import { Rise } from '@/features/ui/motion'
 import { OwlMark } from '@/features/ui/owl-mark'
+import { openUsageAccess, RestrictedHint } from '@/features/usage/ui/usage-access'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 import { CoinGeckoCredit, FONT, Heading, Label, OWL, ScreenTitle, TextAction } from '@/features/ui/owl'
@@ -154,9 +155,10 @@ export function InsightsFeature() {
                 Allow Usage access to see how Telegram, X and late-night scrolling line up with your losses. This data
                 never leaves your phone.
               </Text>
-              <Button variant="outline" onPress={() => UsageStats.openSettings()}>
+              <Button variant="outline" onPress={openUsageAccess}>
                 Allow Usage access
               </Button>
+              <RestrictedHint />
             </Card>
           ) : null}
 

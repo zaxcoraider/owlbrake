@@ -112,6 +112,7 @@ Owlbrake asks for one sensitive thing: Android's **Usage access**. It's worth ex
 2. Open Owlbrake and **connect a wallet**: Phantom, Solflare, Seeker, or the Solana Mobile Fake Wallet.
 3. No memecoin trades of your own? On **Insights**, tap **Try sample** to load a real, busy public trader, clearly labelled.
 4. Tap **Allow Usage access** for the phone-habit cards. Android keeps only some history, so these get richer each day the app is installed.
+   *Switch greyed out ("Restricted setting")?* Android 13+ does this for apps installed outside the Play Store. Open **App info → ⋮ → Allow restricted settings**, then try again. The app shows the same tip.
 5. On **Pledge**, pick a rule and sign. **On devnet Owlbrake pays the fee**, so a wallet with 0 SOL works.
 6. On your active pledge, tap **Ask a friend to witness** and open the link on another device that has a wallet.
 7. On **Home**, tap **Preview a warning** to see a tilt notification.

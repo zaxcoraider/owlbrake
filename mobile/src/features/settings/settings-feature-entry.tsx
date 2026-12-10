@@ -12,6 +12,7 @@ import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { Group, OWL, ScreenTitle, TextAction } from '@/features/ui/owl'
 import { isScrollApp, TRACKED_APPS } from '@/features/usage/data-access/apps'
+import { openUsageAccess, RestrictedHint, useUsageAccess } from '@/features/usage/ui/usage-access'
 import { ellipsify } from '@/features/wallet/util/ellipsify'
 import { UpdateCard } from '@/features/update/update-card'
 
@@ -54,7 +55,7 @@ export function SettingsFeatureEntry() {
   const [off, setOff] = useState<string[]>(() => owlStore.getOffPkgs())
   const [installed] = useState(() => UsageStats.getInstalledPackages(TRACKED_APPS.map((a) => a.pkg)))
   const scrollApps = TRACKED_APPS.filter((a) => isScrollApp(a) && installed.includes(a.pkg))
-  const [usageOn] = useState(() => UsageStats.hasPermission())
+  const { granted: usageOn } = useUsageAccess()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   function toggleApp(pkg: string, on: boolean) {
@@ -122,8 +123,9 @@ export function SettingsFeatureEntry() {
         )}
         <Row>
           <Text style={{ color: OWL.text, flex: 1, fontSize: 16 }}>Usage access is {usageOn ? 'on' : 'off'}</Text>
-          <TextAction onPress={() => UsageStats.openSettings()}>Change</TextAction>
+          <TextAction onPress={openUsageAccess}>Change</TextAction>
         </Row>
+        <RestrictedHint />
       </Group>
 
       <Group title="App updates">

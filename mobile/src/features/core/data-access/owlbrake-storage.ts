@@ -31,6 +31,10 @@ export const owlStore = {
   getWatchedWallet: () => storage.getString('watchedWallet') ?? null,
   setWatchedWallet: (w: string | null) => (w ? storage.set('watchedWallet', w) : storage.remove('watchedWallet')),
 
+  /** True once the user has been sent to Android's Usage access screen. */
+  wasUsageAsked: () => storage.getBoolean('usageAsked') ?? false,
+  setUsageAsked: () => storage.set('usageAsked', true),
+
   isMuted: () => storage.getBoolean('muted') ?? false,
   setMuted: (m: boolean) => storage.set('muted', m),
 
