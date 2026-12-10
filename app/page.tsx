@@ -5,6 +5,7 @@ import { WalletCheck } from "./_components/wallet-check";
 
 const APK = "https://github.com/zaxcoraider/owlbrake/releases/latest/download/owlbrake.apk";
 const REPO = "https://github.com/zaxcoraider/owlbrake";
+const DEMO = "https://youtu.be/_ZVyM-pT2do";
 
 const steps = [
   {
@@ -39,6 +40,7 @@ export default function Home() {
           <nav>
             <a href="#how">How it works</a>
             <a href="#privacy">Privacy</a>
+            <a href="#demo">Demo</a>
             <a href={REPO}>GitHub</a>
             <a className="nav-cta" href={APK}>
               Download
@@ -80,6 +82,24 @@ export default function Home() {
           <div>
             <b>$0</b>
             <span>to try it: on devnet, Owlbrake pays the fees</span>
+          </div>
+        </section>
+
+        <section className="wrap section demo" id="demo">
+          <a className="demo-card" href={DEMO}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo.jpg" alt="Owlbrake demo video on YouTube" width={1280} height={720} loading="lazy" />
+            <span className="demo-play" aria-hidden="true" />
+          </a>
+          <div className="section-copy">
+            <h2>See it in two and a half minutes.</h2>
+            <p>
+              A real trader&apos;s 90 days, the habits behind the losses, a pledge signed on Solana and a friend signing
+              as witness. Recorded in the real app.
+            </p>
+            <a className="btn demo-btn" href={DEMO}>
+              Watch the demo on YouTube
+            </a>
           </div>
         </section>
 
@@ -199,6 +219,9 @@ export default function Home() {
           <div className="final-actions">
             <a className="btn" href={APK}>
               Download for Android
+            </a>
+            <a className="btn ghost" href={DEMO}>
+              Watch the demo
             </a>
             <a className="btn ghost" href={REPO}>
               Open source on GitHub

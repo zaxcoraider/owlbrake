@@ -183,6 +183,22 @@ h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 600;
 .section h2 { font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.08; max-width: 20ch; }
 .section-copy p { color: var(--fog); max-width: var(--measure); margin: 18px 0 0; }
 
+.demo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 56px; align-items: center; }
+.demo-card { position: relative; display: block; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9); }
+.demo-card img { display: block; width: 100%; height: auto; }
+.demo-play {
+  position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+  background: rgba(14, 17, 22, 0.78); border: 2px solid rgba(233, 231, 226, 0.85); transition: transform 0.15s ease;
+}
+.demo-play::after {
+  content: ""; position: absolute; left: 30px; top: 23px; border-style: solid; border-width: 15px 0 15px 24px;
+  border-color: transparent transparent transparent var(--text);
+}
+.demo-card:hover .demo-play, .demo-card:focus-visible .demo-play { transform: scale(1.08); }
+.demo-btn { display: inline-block; margin-top: 24px; text-decoration: none; }
+@media (max-width: 860px) { .demo { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (prefers-reduced-motion: reduce) { .demo-play { transition: none; } }
+
 .problem { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
 .equation { display: grid; gap: 10px; }
 .eq-card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 18px 20px; }
