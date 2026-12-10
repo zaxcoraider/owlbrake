@@ -136,3 +136,5 @@ Searched GitHub for repos created since 25 Nov that mention the hackathon: **635
 - Verified: node test wallet witnessed via local + live; app shows "1 witness"; page renders on emulator Chrome. NOT yet tested: real Phantom/Solflare in-app browser signing (needs user's phone).
 
 - **Demo video script** (10 scenes, ElevenLabs VO, ~2:50): `demo-video-script.md` in the project root. Saved 10 Dec, NOT committed (repo is public; user records later). Update scene 5 numbers to match the screen before making the VO.
+
+- **10 Dec: new website home page live** (user OK "push"): live wallet check in the hero (reuses mobile insights engine; .vercelignore lets only mobile/src/features/insights/util through), eye-tracking owl, local-time chip, owl favicon set (favicon.ico, icon.svg, apple-icon.png). Stats strip "+$764" is a fixed number and will drift.
