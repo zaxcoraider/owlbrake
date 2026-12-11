@@ -142,6 +142,45 @@ function PledgeSummary({ wallet }: { wallet: string }) {
   )
 }
 
+/** Entry to "Check before you buy". */
+function CheckTokenCard() {
+  return (
+    <Link asChild href="/check">
+      <PressScale accessibilityRole="button">
+        <View
+          className="flex-row items-center gap-4"
+          style={{
+            backgroundColor: OWL.card,
+            borderColor: 'rgba(63,191,155,0.35)',
+            borderRadius: 20,
+            borderWidth: 1,
+            paddingHorizontal: 18,
+            paddingVertical: 16,
+          }}
+        >
+          <View
+            style={{
+              alignItems: 'center',
+              backgroundColor: 'rgba(63,191,155,0.14)',
+              borderRadius: 14,
+              height: 44,
+              justifyContent: 'center',
+              width: 44,
+            }}
+          >
+            <Ionicons color={OWL.calm} name="hand-left" size={22} />
+          </View>
+          <View className="flex-1 gap-1">
+            <Text style={{ color: OWL.text, fontSize: 16, fontWeight: '600' }}>About to buy? Check first</Text>
+            <Text style={{ color: OWL.fog, fontSize: 14 }}>The token&apos;s risk next to how you&apos;re trading now</Text>
+          </View>
+          <Ionicons color={OWL.fog} name="chevron-forward" size={18} />
+        </View>
+      </PressScale>
+    </Link>
+  )
+}
+
 // Shown after the user disconnects their wallet in Settings (onboarding always leaves a wallet or sample mode).
 function ConnectPrompt() {
   const { connect } = useMobileWallet()
@@ -189,6 +228,10 @@ export function HomeFeature() {
 
       <Rise index={1}>
         <TiltCard canWatch={!!account && !isSample} onLevel={onLevel} wallet={address} />
+      </Rise>
+
+      <Rise index={2}>
+        <CheckTokenCard />
       </Rise>
 
       <Rise index={2}>

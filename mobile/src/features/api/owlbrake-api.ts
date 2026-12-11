@@ -87,3 +87,49 @@ export async function fetchWitnesses(pledgeSig: string, cluster: string): Promis
 export function witnessLink(pledgeSig: string, cluster: string): string {
   return `https://owlbrake.app/w/${pledgeSig}?c=${cluster.replace('solana:', '')}`
 }
+
+export type RiskLevel = 'high' | 'medium' | 'low'
+export type TokenCheckResponse = {
+  token: {
+    address: string
+    name: string | null
+    symbol: string | null
+    imageUrl: string | null
+    priceUsd: number | null
+    liquidityUsd: number | null
+    volume24hUsd: number | null
+    fdvUsd: number | null
+    gtScore: number | null
+    holders: number | null
+    poolCreatedAt: string | null
+    change1hPct: number | null
+    change24hPct: number | null
+  }
+  risk: { level: RiskLevel; flags: { id: string; level: RiskLevel; text: string }[]; good: string[] }
+  checkedAt: string
+  source: string
+}
+
+/** "Check before you buy": a token's risk flags from CoinGecko data (token mint or pool address). */
+export async function fetchTokenCheck(address: string): Promise<TokenCheckResponse> {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/api/token-check?address=${encodeURIComponent(address)}`, { signal: ctrl.signal })
+  } catch (e) {
+    throw new Error(
+      ctrl.signal.aborted
+        ? 'Owlbrake server is taking too long. Try again in a minute.'
+        : "Can't reach the Owlbrake server. Check your internet and try again.",
+      { cause: e },
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+  const body = await res.json().catch(() => null)
+  if (!res.ok || !body) {
+    throw new Error(body?.error ?? `Owlbrake server had a problem (${res.status}). Try again in a minute.`)
+  }
+  return body as TokenCheckResponse
+}

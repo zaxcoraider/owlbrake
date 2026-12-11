@@ -87,12 +87,16 @@ Everyone half-suspects this about themselves. Nobody has the numbers, because th
    - **Revenge buys**, meaning a buy within 15 minutes of a losing sell, plus late-night trades, your busiest days and quick flips.
    - **Tiny tokens:** sells of tokens whose pool now holds under $50k, from CoinGecko liquidity, against bigger tokens.
    - With phone data: **scrolling before a buy**, **buying straight from a chat**, and **doom-scroll days** against that day's profit or loss.
-3. **A live tilt score.** Recent losses, revenge buys, bursts of buying, time in chat apps and late hours add up to a score from 0 to 100. At 70 or more you get a notification, at most once an hour, with the reasons in plain words.
-4. **A cooldown pledge on Solana.** Choose a rule for 7 days: no trading after midnight, no revenge buys, or at most 20 trades a day. You sign it, it's written on Solana, and Owlbrake checks your trades against it. When it ends you sign the result, kept or broken, and kept pledges build a streak.
-5. **Witnesses.** Tap *Ask a friend to witness* and share a link. Your friend signs once with their own wallet, for free on devnet, and appears on your pledge. They don't need the app.
-6. **A weekly report card** as an image you can share: profit and loss, best and worst hours, the cost of revenge buys. Totals only, never your address.
-7. **Seeker extras.** Your `.skr` name, and a ◆ SEEKER badge if your wallet holds the Seeker Genesis Token.
-8. **Updates inside the app.** Settings → App updates installs new versions over the old one. Your data is kept.
+3. **Check before you buy** *(new in v0.1.7)*. Paste a token address or a pump.fun / GeckoTerminal / DEX link. Owlbrake puts two things side by side:
+   - **The token**, from CoinGecko: GeckoTerminal trust score, honeypot flag, whether the creator can still mint or freeze, pool liquidity and age, how much the top 10 wallets hold, the creator's share, a bonding curve that hasn't finished, and a spike in the last hour.
+   - **You, right now**: your tilt score and its top reason, the hour, and your own 90-day record on tokens like this one (*"On tiny tokens like this you average −$25 a trade vs +$3 on bigger ones"*).
+   - The verdict is *Hit the brakes*, *Slow down* or *No red flags right now*, with **Wait 30 min and remind me**, which sets a reminder notification. It never says "buy".
+4. **A live tilt score.** Recent losses, revenge buys, bursts of buying, time in chat apps and late hours add up to a score from 0 to 100. At 70 or more you get a notification, at most once an hour, with the reasons in plain words.
+5. **A cooldown pledge on Solana.** Choose a rule for 7 days: no trading after midnight, no revenge buys, or at most 20 trades a day. You sign it, it's written on Solana, and Owlbrake checks your trades against it. When it ends you sign the result, kept or broken, and kept pledges build a streak.
+6. **Witnesses.** Tap *Ask a friend to witness* and share a link. Your friend signs once with their own wallet, for free on devnet, and appears on your pledge. They don't need the app.
+7. **A weekly report card** as an image you can share: profit and loss, best and worst hours, the cost of revenge buys. Totals only, never your address.
+8. **Seeker extras.** Your `.skr` name, and a ◆ SEEKER badge if your wallet holds the Seeker Genesis Token.
+9. **Updates inside the app.** Settings → App updates installs new versions over the old one. Your data is kept.
 
 ## 🔒 Your data stays yours
 
@@ -133,6 +137,9 @@ CoinGecko data is the money side of Owlbrake: every dollar figure in the app com
 |---|---|
 | `GET /onchain/networks/solana/wallets/{address}/trades` | **The core.** Every swap the wallet made, with time, tokens, amounts and USD values. Paged with a cursor in 30-day windows (the API's maximum), up to 3,600 trades. |
 | `GET /onchain/networks/solana/tokens/multi/{addresses}` | Names, symbols, images, prices and **pool liquidity** of the most-traded tokens (50 per call, up to 150). Liquidity drives the **tiny-token insight**, about long-tail tokens with under $50k in their pool. |
+| `GET /onchain/networks/solana/tokens/{address}/info` | **Check before you buy.** GeckoTerminal trust score, honeypot flag, mint and freeze authority, holder count, top-10 holder share, creator share, launchpad status. |
+| `GET /onchain/networks/solana/tokens/{address}?include=top_pools` | **Check before you buy.** Price, liquidity, 24h volume, and from the top pool: its age, 1h/24h price change, buys vs sells this hour. |
+| `GET /onchain/networks/solana/pools/{address}` | Lets people paste a pool link (GeckoTerminal, DEX screeners): the pool is resolved to its base token. |
 | `GET /onchain/wallets/{address}/pnl?networks=solana` | A cross-check. Our own profit/loss per sell ([`lib/pnl.ts`](lib/pnl.ts), average cost) matched CoinGecko's per-token PnL to the cent on a test wallet. |
 
 From the raw trades, the backend works out **profit or loss on every sell**. Tokens bought before the window are marked "unknown cost", never guessed. Insights, the tilt score, pledge checks and the report card are all built from that. *Data by CoinGecko API* is shown on every screen with market data.
@@ -161,11 +168,13 @@ flowchart LR
   end
   subgraph Server["☁️ Backend · Next.js on Vercel"]
     T["/api/trades<br/>trades + profit/loss"]
+    K["/api/token-check<br/>token risk flags"]
     S["/api/sponsor-pledge"]
     A["/api/actions/witness<br/>/api/witnesses"]
   end
   E -- "public wallet address" --> T
   T -- "API key, server only" --> CG["🦎 CoinGecko API"]
+  E -- "token address" --> K --> CG
   W -- "signed pledge memo" --> SOL["◎ Solana"]
   S --> SOL
   F["👥 Friend's wallet<br/>owlbrake.app/w/…"] --> A --> SOL
@@ -174,12 +183,13 @@ flowchart LR
 | Folder | What's inside |
 |---|---|
 | `mobile/src/features/insights` | Insight engine, insight cards, the weekly report card |
+| `mobile/src/features/check` | Check before you buy: the screen and the verdict that joins token risk with your state |
 | `mobile/src/features/tilt` | Tilt score, background task, notifications |
 | `mobile/src/features/pledge` | Pledge rules, memos, checks against real trades, witnesses |
 | `mobile/modules/usage-stats` | The Kotlin module for Android app-usage data |
-| `app/api/trades` · `app/api/sponsor-pledge` | Trades with profit/loss · sponsored devnet pledges |
+| `app/api/trades` · `app/api/token-check` · `app/api/sponsor-pledge` | Trades with profit/loss · token risk flags · sponsored devnet pledges |
 | `app/api/actions/witness` · `app/api/witnesses` · `app/api/witness-send` · `app/w/[sig]` | The witness Action, list, relay and page |
-| `lib/` | `coingecko.ts` (every CoinGecko call), `pnl.ts`, `sponsor.ts`, `witness.ts`, `witness-chain.ts`, `guard.ts` (validation, rate limits) |
+| `lib/` | `coingecko.ts` (every CoinGecko call), `pnl.ts`, `token-risk.ts`, `sponsor.ts`, `witness.ts`, `witness-chain.ts`, `guard.ts` (validation, rate limits) |
 
 ## 🛠 Run it yourself
 
@@ -215,6 +225,7 @@ By default the app talks to the live backend at `https://owlbrake.vercel.app`, s
 - The tiny-token insight uses each token's liquidity **today**, not on the day of the trade, so tokens that died since show as tiny. Tokens outside the 150 most-traded are left out of that card.
 - Mobile Wallet Adapter is tested with Solflare (real Android phone) and the Solana Mobile Fake Wallet. Phantom, Seeker Seed Vault and the Seeker-only features (`.skr` name, Genesis Token) are not tested yet.
 - Witness signing is tested on devnet: in Solflare's in-app browser on a real Android phone (the witness was a second wallet of our own), and with a test wallet through the live server. Phantom's in-app browser is not tested yet.
+- Check before you buy reads CoinGecko's view of the token at that moment. A token that is minutes old may not be indexed yet, and some safety fields (honeypot, holders) can be "unknown" for new tokens; Owlbrake skips unknown fields rather than guessing. A clean check doesn't make a token safe.
 - Insights show patterns in **your own** history, with sample sizes. They are not financial advice.
 
 ---
