@@ -9,6 +9,8 @@ test('extractAddress: plain, links, junk', () => {
   assert.equal(extractAddress(`  ${MINT}\n`), MINT)
   assert.equal(extractAddress(`https://pump.fun/coin/${MINT}`), MINT)
   assert.equal(extractAddress(`https://www.geckoterminal.com/solana/pools/${MINT}?utm=x`), MINT)
+  assert.equal(extractAddress(`solana:${MINT}?amount=1&label=Shop`), MINT) // Solana Pay QR
+  assert.equal(extractAddress(`solana:9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM?amount=1&spl-token=${MINT}`), MINT)
   assert.equal(extractAddress('hello world'), null)
   assert.equal(extractAddress('order 12345 abc'), null)
 })

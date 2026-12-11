@@ -8,6 +8,9 @@ const BASE58_RUN = /[1-9A-HJ-NP-Za-km-z]+/g
 
 /** First Solana address (32–44 base58 chars) in pasted text or a link (pump.fun, GeckoTerminal, DEX, wallet share). */
 export function extractAddress(text: string): string | null {
+  // Solana Pay QR: the address after "solana:" is the recipient; the token is in spl-token=.
+  const spl = /[?&]spl-token=([1-9A-HJ-NP-Za-km-z]{32,44})(?![1-9A-HJ-NP-Za-km-z])/.exec(text)
+  if (spl) return spl[1]
   for (const m of text.trim().matchAll(BASE58_RUN)) {
     if (m[0].length >= 32 && m[0].length <= 44) return m[0]
   }

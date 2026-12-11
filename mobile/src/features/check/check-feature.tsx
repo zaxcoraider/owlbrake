@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react'
 import { Text, TextInput, View } from 'react-native'
 
 import { fetchTokenCheck, type RiskLevel, type TokenCheckResponse } from '@/features/api/owlbrake-api'
+import { QrScanner } from '@/features/check/ui/qr-scanner'
 import { extractAddress, brakeVerdict, type Brake } from '@/features/check/util/brake'
 import { owlStore } from '@/features/core/data-access/owlbrake-storage'
 import { useViewWallet } from '@/features/core/data-access/use-view-wallet'
@@ -175,6 +176,7 @@ export function CheckFeature() {
   const [inputError, setInputError] = useState<string | null>(null)
   const [toast, setToast] = useState<{ message: string; tone: 'error' | 'info' } | null>(null)
   const hideToast = useCallback(() => setToast(null), [])
+  const [scanning, setScanning] = useState(false)
 
   const check = useQuery({
     enabled: !!address,
@@ -255,7 +257,7 @@ export function CheckFeature() {
         <View style={{ gap: 6, paddingTop: 4 }}>
           <Heading size={30}>Check before you buy</Heading>
           <Text style={{ color: OWL.fog, fontSize: 15, lineHeight: 22 }}>
-            Paste a token or link. Owlbrake puts the token&apos;s risk next to how you&apos;re trading right now.
+            Scan or paste a token. Owlbrake puts the token&apos;s risk next to how you&apos;re trading right now.
           </Text>
         </View>
 
@@ -287,6 +289,7 @@ export function CheckFeature() {
                 Check token
               </Button>
             </View>
+            <TextAction onPress={() => setScanning(true)}>Scan</TextAction>
             <TextAction onPress={() => void paste()}>Paste</TextAction>
           </View>
         </View>
@@ -315,6 +318,14 @@ export function CheckFeature() {
 
         <CoinGeckoCredit extra={usePhone ? 'phone data stays on this phone' : undefined} />
       </ShellUiPage>
+      <QrScanner
+        onAddress={(a) => {
+          setScanning(false)
+          submit(a)
+        }}
+        onClose={() => setScanning(false)}
+        visible={scanning}
+      />
       {toast ? <Toast message={toast.message} onHide={hideToast} tone={toast.tone} /> : null}
     </View>
   )

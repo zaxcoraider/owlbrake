@@ -235,6 +235,9 @@ export default function Home() {
         <span>
           Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a>
         </span>
+        <span>
+          <Link href="/privacy">Privacy</Link>
+        </span>
         <span>Built for Long Tail, the CoinGecko API hackathon on Solana · Seeker track · December 2026</span>
       </footer>
     </>

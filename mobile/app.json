@@ -8,13 +8,15 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": [
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
       ],
       "package": "com.owlbrake.app",
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.REQUEST_INSTALL_PACKAGES"
-      ]
+      ],
+      "versionCode": 8
     },
     "experiments": {
       "reactCompiler": true,
@@ -69,6 +71,14 @@
           }
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Owlbrake uses the camera only to scan a token QR code before you buy.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
       "./plugins/with-release-signing"
     ],
     "scheme": "owlbrake",
@@ -78,6 +88,6 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "0.1.7"
+    "version": "0.1.8"
   }
 }

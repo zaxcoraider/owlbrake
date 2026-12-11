@@ -4,7 +4,7 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Link } from 'expo-router'
 import { Switch } from 'heroui-native/switch'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Linking, Pressable, Text, View } from 'react-native'
 
 import UsageStats from '../../../modules/usage-stats'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -133,9 +133,10 @@ export function SettingsFeatureEntry() {
       </Group>
 
       <Group
-        footer="Your phone habits never leave this phone. Owlbrake's server only sees your public wallet address, to fetch your trades from CoinGecko. Pledges are public on Solana: that's the point."
+        footer="Your phone habits never leave this phone. Owlbrake's server only sees your public wallet address and the tokens you check, to ask CoinGecko about them. The camera is only for scanning token QR codes. Pledges are public on Solana: that's the point."
         title="Privacy"
       >
+        <TextAction onPress={() => void Linking.openURL('https://owlbrake.app/privacy')}>Privacy policy</TextAction>
         <View className="gap-2">
           <TextAction
             color={OWL.ember}

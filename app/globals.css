@@ -265,3 +265,12 @@ h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 600;
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 28px; padding-bottom: 40px; border-top: 1px solid var(--line); color: var(--fog); font-size: 0.85rem; }
 .foot a { color: var(--fog); }
 .nowrap { white-space: nowrap; }
+
+/* Privacy page */
+.legal { max-width: 46rem; padding-top: 48px; padding-bottom: 80px; }
+.legal h1 { font-size: clamp(2.2rem, 5vw, 3rem); margin: 24px 0 4px; }
+.legal h2 { font-size: 1.4rem; margin: 40px 0 8px; }
+.legal p, .legal li { color: var(--fog); line-height: 1.65; }
+.legal strong { color: var(--text); font-weight: 600; }
+.legal ul { padding-left: 1.2rem; display: grid; gap: 10px; }
+.legal-date { font-size: 0.9rem; }

@@ -87,7 +87,7 @@ Everyone half-suspects this about themselves. Nobody has the numbers, because th
    - **Revenge buys**, meaning a buy within 15 minutes of a losing sell, plus late-night trades, your busiest days and quick flips.
    - **Tiny tokens:** sells of tokens whose pool now holds under $50k, from CoinGecko liquidity, against bigger tokens.
    - With phone data: **scrolling before a buy**, **buying straight from a chat**, and **doom-scroll days** against that day's profit or loss.
-3. **Check before you buy** *(new in v0.1.7)*. Paste a token address or a pump.fun / GeckoTerminal / DEX link. Owlbrake puts two things side by side:
+3. **Check before you buy** *(new in v0.1.7; QR scan in v0.1.8)*. **Scan a token QR code with the camera** (a plain address, a Solana Pay link or a token page link) or paste an address or a pump.fun / GeckoTerminal / DEX link. Owlbrake puts two things side by side:
    - **The token**, from CoinGecko: GeckoTerminal trust score, honeypot flag, whether the creator can still mint or freeze, pool liquidity and age, how much the top 10 wallets hold, the creator's share, a bonding curve that hasn't finished, and a spike in the last hour.
    - **You, right now**: your tilt score and its top reason, the hour, and your own 90-day record on tokens like this one (*"On tiny tokens like this you average −$25 a trade vs +$3 on bigger ones"*).
    - The verdict is *Hit the brakes*, *Slow down* or *No red flags right now*, with **Wait 30 min and remind me**, which sets a reminder notification. It never says "buy".
@@ -157,6 +157,8 @@ From the raw trades, the backend works out **profit or loss on every sell**. Tok
 - **Seeker.** The `.skr` name (`@solana-mobile/skr-domain`) and the Seeker Genesis Token check (`@solana-mobile/skr-genesis-token`). Not tested on a Seeker yet: we don't have one.
 - **Native, and Android-only by design.** Phone data comes from our own Kotlin Expo module wrapping `UsageStatsManager`, which iOS doesn't allow. The app has no web views. The witness page is only a small companion website for friends without the app.
 
+**Ready for the Solana dApp Store:** release-signed APK (not the debug key), `versionCode`/`versionName` managed in `app.json`, privacy policy at [owlbrake.app/privacy](https://owlbrake.app/privacy), and the full listing (text, icon, banner, 4 screenshots, permission reasons) in [`dapp-store/`](dapp-store/README.md). Not submitted yet: registering a publisher needs the owner's own mainnet wallet.
+
 ## ⚙️ How it works
 
 ```mermaid
@@ -183,7 +185,7 @@ flowchart LR
 | Folder | What's inside |
 |---|---|
 | `mobile/src/features/insights` | Insight engine, insight cards, the weekly report card |
-| `mobile/src/features/check` | Check before you buy: the screen and the verdict that joins token risk with your state |
+| `mobile/src/features/check` | Check before you buy: the screen, the QR scanner and the verdict that joins token risk with your state |
 | `mobile/src/features/tilt` | Tilt score, background task, notifications |
 | `mobile/src/features/pledge` | Pledge rules, memos, checks against real trades, witnesses |
 | `mobile/modules/usage-stats` | The Kotlin module for Android app-usage data |
@@ -225,6 +227,7 @@ By default the app talks to the live backend at `https://owlbrake.vercel.app`, s
 - The tiny-token insight uses each token's liquidity **today**, not on the day of the trade, so tokens that died since show as tiny. Tokens outside the 150 most-traded are left out of that card.
 - Mobile Wallet Adapter is tested with Solflare (real Android phone) and the Solana Mobile Fake Wallet. Phantom, Seeker Seed Vault and the Seeker-only features (`.skr` name, Genesis Token) are not tested yet.
 - Witness signing is tested on devnet: in Solflare's in-app browser on a real Android phone (the witness was a second wallet of our own), and with a test wallet through the live server. Phantom's in-app browser is not tested yet.
+- The QR scanner was tested on the emulator (camera permission, preview, close); reading a real QR code on a real phone is not tested yet.
 - Check before you buy reads CoinGecko's view of the token at that moment. A token that is minutes old may not be indexed yet, and some safety fields (honeypot, holders) can be "unknown" for new tokens; Owlbrake skips unknown fields rather than guessing. A clean check doesn't make a token safe.
 - Insights show patterns in **your own** history, with sample sizes. They are not financial advice.
 
