@@ -2,7 +2,18 @@
 
 The running log of decisions, status and open questions. Newest first. Update it every work session.
 
-## ▶ START HERE NEXT SESSION (saved 9 Dec 2026, night)
+## ▶ START HERE NEXT SESSION (saved 11 Dec 2026, evening)
+**Latest state (overrides older blocks below where they differ):**
+- **SUBMITTED** on Superteam Earn (Seeker track), all fields filled incl. tweet + X handle. Seeker track had 102 entries (11 Dec). Cash only for 1st–3rd ($3,000 / $2,000 / $1,250 + Seekers); 4th–5th = Seeker + 6-month plan. Deadline 15 Dec 23:59 UTC, results 22 Dec.
+- **Released 11 Dec:** v0.1.7 "Check before you buy" (backend `/api/token-check` + `lib/token-risk.ts`; app `mobile/src/features/check`; verdict joins CoinGecko token risk with tilt, hour, 90-day record; "Wait 30 min and remind me"). v0.1.8 QR scan (expo-camera, mic blocked, Solana Pay spl-token aware), privacy page https://owlbrake.app/privacy (+ Settings link), versionCode 8 in app.json. **QR scan confirmed on the user's real phone.**
+- **dApp Store pack** in `dapp-store/` (listing text, icon, banner, 4 screenshots, permission reasons, publish steps). NOT submitted: needs the user's own publisher keypair + ~0.2 mainnet SOL (needs OK).
+- Note: "Scan before you buy" is one of the track's own sample ideas; Owlbrake's difference is pairing it with the trader's habits/tilt.
+- X post published 11 Dec tagging @coingecko_api @solanamobile @superteam.
+- CoinGecko usage 11 Dec: ~650 / 500,000 monthly calls.
+- Last commit 8180c20. Local-only (on purpose): `superteam-submission.md`, `demo-video-script.md`.
+- **NEXT:** real users (short Telegram/X outreach text when user says "users"); optionally update Earn entry with the v0.1.7/0.1.8 line before 15 Dec; optional dApp Store submit (needs OK + SOL); optional mainnet pledge (needs OK). Demo video does not show v0.1.7/0.1.8.
+
+## (older) START HERE (saved 9 Dec 2026, night)
 **Latest state (overrides the older block below where they differ):**
 - Repo PUBLIC: https://github.com/zaxcoraider/owlbrake · README done · Release **v0.1.1** (owlbrake.apk) · site **https://owlbrake.app** (landing page; bought on Vercel, expires Dec 2027, $15/yr renewal). App API still on owlbrake.vercel.app; wallet identity uri = owlbrake.app (fixed Solflare "scam site").
 - Real-phone test (user's Android + Solflare) passed: connect, usage access, insights, warning, sponsored devnet pledge.
