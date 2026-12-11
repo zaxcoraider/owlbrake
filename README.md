@@ -227,7 +227,7 @@ By default the app talks to the live backend at `https://owlbrake.vercel.app`, s
 - The tiny-token insight uses each token's liquidity **today**, not on the day of the trade, so tokens that died since show as tiny. Tokens outside the 150 most-traded are left out of that card.
 - Mobile Wallet Adapter is tested with Solflare (real Android phone) and the Solana Mobile Fake Wallet. Phantom, Seeker Seed Vault and the Seeker-only features (`.skr` name, Genesis Token) are not tested yet.
 - Witness signing is tested on devnet: in Solflare's in-app browser on a real Android phone (the witness was a second wallet of our own), and with a test wallet through the live server. Phantom's in-app browser is not tested yet.
-- The QR scanner was tested on the emulator (camera permission, preview, close); reading a real QR code on a real phone is not tested yet.
+- The QR scanner is tested on a real Android phone (scanned a pump.fun token link from a screen) and on the emulator (permission, preview, close).
 - Check before you buy reads CoinGecko's view of the token at that moment. A token that is minutes old may not be indexed yet, and some safety fields (honeypot, holders) can be "unknown" for new tokens; Owlbrake skips unknown fields rather than guessing. A clean check doesn't make a token safe.
 - Insights show patterns in **your own** history, with sample sizes. They are not financial advice.
 
