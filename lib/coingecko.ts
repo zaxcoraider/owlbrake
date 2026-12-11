@@ -183,3 +183,108 @@ export async function getWalletTrades(
   }
   return { trades, capped: false, coveredFromMs: fromMs };
 }
+
+// ---------- Token check ("check before you buy") ----------
+
+/** Raw safety + market facts for one Solana token, straight from CoinGecko onchain. */
+export type TokenFacts = {
+  address: string;
+  name: string | null;
+  symbol: string | null;
+  imageUrl: string | null;
+  priceUsd: number | null;
+  liquidityUsd: number | null;
+  volume24hUsd: number | null;
+  fdvUsd: number | null;
+  /** GeckoTerminal trust score, 0–100. */
+  gtScore: number | null;
+  gtVerified: boolean;
+  /** "yes" / "no" / "unknown" as CoinGecko gives it; null = no data. */
+  honeypot: string | null;
+  /** true = creator can still mint / freeze; false = revoked; null = unknown. */
+  mintAuthority: boolean | null;
+  freezeAuthority: boolean | null;
+  holders: number | null;
+  top10Pct: number | null;
+  devPct: number | null;
+  /** false = still on its launchpad bonding curve (e.g. pump.fun), null = not a launchpad token. */
+  launchpadDone: boolean | null;
+  /** When the biggest pool was created (ISO), and its recent move. */
+  poolCreatedAt: string | null;
+  change1hPct: number | null;
+  change24hPct: number | null;
+  buys1h: number | null;
+  sells1h: number | null;
+};
+
+const authority = (v: unknown): boolean | null =>
+  v === null || v === undefined || v === "" ? null : v === "no" ? false : true;
+
+
+async function cgOr404<T>(path: string): Promise<T | null> {
+  try {
+    return await cg<T>(path);
+  } catch (e) {
+    if (e instanceof Error && e.message.startsWith("CoinGecko 404")) return null;
+    throw e;
+  }
+}
+
+type Obj = Record<string, unknown>;
+type TokenResp = { data?: { attributes: Obj }; included?: { type: string; attributes: Obj }[] };
+type InfoResp = { data?: { attributes: Obj } };
+type PoolResp = { data?: { relationships?: { base_token?: { data?: { id?: string } } } } };
+
+/**
+ * Safety and market facts for a token. `address` may be a token mint or a pool address
+ * (people paste GeckoTerminal/DEX links, which hold the pool): a pool is resolved to its base token.
+ * Costs 2 CoinGecko calls (3 when a pool address is given).
+ */
+export async function getTokenFacts(address: string): Promise<TokenFacts | null> {
+  let mint = address;
+  let token = await cgOr404<TokenResp>(`/onchain/networks/solana/tokens/${mint}?include=top_pools`);
+  if (!token?.data) {
+    const pool = await cgOr404<PoolResp>(`/onchain/networks/solana/pools/${address}`);
+    const id = pool?.data?.relationships?.base_token?.data?.id;
+    if (!id) return null;
+    mint = id.replace(/^solana_/, "");
+    token = await cgOr404<TokenResp>(`/onchain/networks/solana/tokens/${mint}?include=top_pools`);
+    if (!token?.data) return null;
+  }
+  const info = await cgOr404<InfoResp>(`/onchain/networks/solana/tokens/${mint}/info`);
+
+  const t = token.data.attributes;
+  const i = info?.data?.attributes ?? {};
+  const pool = token.included?.find((x) => x.type === "pool")?.attributes ?? {};
+  const change = (pool.price_change_percentage ?? {}) as Obj;
+  const tx1h = ((pool.transactions as Obj | undefined)?.h1 ?? {}) as Obj;
+  const holders = (i.holders ?? {}) as Obj;
+  const dist = (holders.distribution_percentage ?? {}) as Obj;
+  const launch = (i.launchpad_details ?? t.launchpad_details) as Obj | null | undefined;
+  const image = typeof t.image_url === "string" && t.image_url !== "missing.png" ? t.image_url : null;
+
+  return {
+    address: mint,
+    name: (t.name as string) ?? null,
+    symbol: (t.symbol as string) ?? null,
+    imageUrl: image,
+    priceUsd: num(t.price_usd),
+    liquidityUsd: num(t.total_reserve_in_usd),
+    volume24hUsd: num((t.volume_usd as Obj | undefined)?.h24),
+    fdvUsd: num(t.fdv_usd),
+    gtScore: num(i.gt_score),
+    gtVerified: i.gt_verified === true,
+    honeypot: typeof i.is_honeypot === "string" ? i.is_honeypot : i.is_honeypot === true ? "yes" : i.is_honeypot === false ? "no" : null,
+    mintAuthority: authority(i.mint_authority),
+    freezeAuthority: authority(i.freeze_authority),
+    holders: num(holders.count),
+    top10Pct: num(dist.top_10),
+    devPct: num(i.developer_holding_percentage),
+    launchpadDone: launch ? launch.completed === true : null,
+    poolCreatedAt: typeof pool.pool_created_at === "string" ? pool.pool_created_at : null,
+    change1hPct: num(change.h1),
+    change24hPct: num(change.h24),
+    buys1h: num(tx1h.buys),
+    sells1h: num(tx1h.sells),
+  };
+}
