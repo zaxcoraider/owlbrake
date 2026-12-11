@@ -76,3 +76,9 @@ test("unknown data is skipped, not guessed", () => {
   assert.equal(r.flags.length, 0);
   assert.ok(!r.good.some((g) => g.includes("revoked")));
 });
+
+test("a middling trust score is neither flagged nor praised", () => {
+  const r = tokenRisk({ ...safe, gtScore: 55 }, NOW);
+  assert.equal(r.flags.length, 0);
+  assert.ok(!r.good.some((g) => g.includes("trust score")));
+});

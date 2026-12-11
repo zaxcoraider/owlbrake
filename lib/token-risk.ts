@@ -58,7 +58,7 @@ export function tokenRisk(f: TokenFacts, now: number): TokenRisk {
     const s = Math.round(f.gtScore);
     if (f.gtScore < 30) add("score", "high", `Low GeckoTerminal trust score: ${s}/100`);
     else if (f.gtScore < 50) add("score", "medium", `Weak GeckoTerminal trust score: ${s}/100`);
-    else good.push(`GeckoTerminal trust score ${s}/100`);
+    else if (f.gtScore >= 70) good.push(`GeckoTerminal trust score ${s}/100`);
   }
 
   if (f.change1hPct !== null && f.change1hPct >= 100) {
